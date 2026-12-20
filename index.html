@@ -567,7 +567,7 @@ async function gemAsk(sys,past,q,web){
       const chat=m.startChat({history:past.map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]}))});
       const r=await within(chat.sendMessage(q),20000,name),res=r.response,text=res.text();
       const src=((res.candidates&&res.candidates[0]&&res.candidates[0].groundingMetadata&&res.candidates[0].groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{url:c.web.uri,title:c.web.title}).filter(Boolean);
-      if(text)return {text,sources:src}}catch(e){last=e;errs.push(name.replace('gemini-','')+(tools?'+web':'')+': '+String(e&&e.message||e).slice(0,90));console.warn('AI',name,tools?'search':'',e)}}
+      if(text)return {text:(DBG()&&errs.length?'['+name.replace('gemini-','')+(tools?'+web':'')+' trả lời; lỗi trước: '+errs.join(' | ')+'] ':(DBG()?'['+name.replace('gemini-','')+(tools?'+web':'')+'] ':''))+text,sources:src}}catch(e){last=e;errs.push(name.replace('gemini-','')+(tools?'+web':'')+': '+String(e&&e.message||e).slice(0,90));console.warn('AI',name,tools?'search':'',e)}}
   throw new Error(errs.join(' | ')||'no answer')}
 async function ask(q){
   detectPron(q);
