@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thú Cưng – nuôi bé xinh trong điện thoại</title>
+<meta name="description" content="Nuôi thú cưng nhỏ xinh trong điện thoại: biết trò chuyện, biết xin tiền để bạn tiết kiệm, có cửa hàng quà và trò chơi.">
+<meta name="theme-color" content="#fbf3e8">
+<style>
+:root{--bg:#fbf3e8;--card:#fff;--ink:#5a3a22;--soft:#9a7356;--acc:#e7a07a;--acc2:#d9825a;--line:#f0e0cf}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.25;margin:0}
+h2{font-size:24px;margin:0 0 6px;text-align:center}
+.sub{color:var(--soft);text-align:center;margin:0 0 18px;font-size:15px}
+section{padding:34px 0}
+section+section{border-top:2px dashed var(--line)}
+/* hero */
+.hero{padding:calc(28px + env(safe-area-inset-top)) 0 30px;text-align:center;background:radial-gradient(#ecd9c6 2px,transparent 2.5px) 0 0/24px 24px}
+.hero h1{font-size:38px;letter-spacing:-.5px}
+.hero p{font-size:17px;color:var(--soft);margin:10px auto 18px;max-width:420px}
+.stage{position:relative;height:150px;overflow:hidden;margin:6px -18px 10px}
+.walker{position:absolute;bottom:10px;width:120px;height:108px;animation:walk 9s linear infinite}
+.walker svg{width:100%;height:100%;overflow:visible}
+@keyframes walk{0%{left:-130px}100%{left:calc(100% + 10px)}}
+.bub{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:#fff;padding:6px 12px;border-radius:14px;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.06);white-space:nowrap;animation:bubs 9s linear infinite}
+@keyframes bubs{0%,30%{opacity:0}38%,62%{opacity:1}70%,100%{opacity:0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 26px;border-radius:26px;background:var(--acc);color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 3px 0 var(--acc2)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal div{background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 4px 8px;text-align:center;font-weight:700;font-size:13px}
+.gal .mini{width:78px;height:70px;margin:0 auto}
+.gal .mini svg{width:100%;height:100%;overflow:visible}
+.note{font-size:14px;color:var(--soft);text-align:center;margin:12px 0 0}
+/* features */
+.feat{display:grid;gap:10px}
+.feat div{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.feat>div>b{font-size:28px;line-height:1}
+.feat h3{font-size:16px;margin-bottom:2px}
+.feat p{margin:0;font-size:14px;color:var(--soft)}
+/* price */
+.price{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.price div{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px 10px;text-align:center}
+.price div.main{border-color:var(--acc);background:#fff4ea}
+.price big{display:block;font-size:28px;font-weight:900;margin:4px 0}
+.price small{color:var(--soft);font-size:13px}
+.ticks{list-style:none;padding:0;margin:16px 0 0;font-size:15px}
+.ticks li{padding-left:28px;position:relative;margin:7px 0}
+.ticks li:before{content:"✓";position:absolute;left:4px;color:#3f8a4f;font-weight:900}
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 48px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.steps li:not(:last-child):after{content:"";position:absolute;left:16px;top:38px;bottom:4px;border-left:2px dashed var(--line)}
+.steps h3{font-size:16px;padding-top:5px}
+.steps p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.ic{display:inline-flex;vertical-align:-6px;width:26px;height:26px;border-radius:7px;background:#fff;border:1.5px solid #d8c2ac;align-items:center;justify-content:center;margin:0 2px}
+.ic svg{width:16px;height:16px}
+/* phone mock */
+.phone{width:220px;margin:6px auto 22px;border:8px solid #2b1a12;border-radius:36px;background:linear-gradient(160deg,#e98b6d,#6f8fd8);padding:30px 16px 22px;position:relative}
+.phone:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:70px;height:18px;border-radius:10px;background:#2b1a12}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.apps span{display:block;text-align:center;font-size:9px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);font-weight:700}
+.apps i{display:block;width:38px;height:38px;margin:0 auto 3px;border-radius:10px;background:rgba(255,255,255,.55)}
+.apps .me i{background:#fbf3e8;position:relative;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 12px #fff;animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 2px #fff,0 0 22px #ffe08a}}
+.apps .me svg{position:absolute;inset:3px 1px 0;width:36px;height:34px}
+.tabs{display:flex;background:#fff;border:2px solid var(--line);border-radius:22px;padding:4px;margin:0 auto 18px;max-width:300px}
+.tabs button{flex:1;height:38px;border:0;border-radius:18px;background:none;color:var(--soft);font:800 15px inherit;font-family:inherit}
+.tabs button.on{background:var(--acc);color:#fff}
+[hidden]{display:none!important}
+/* faq */
+details{background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:8px}
+summary{font-weight:800;padding:13px 0;cursor:pointer;list-style:none;position:relative;padding-right:24px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:0;top:9px;font-size:22px;color:var(--acc)}
+details[open] summary:after{content:"−"}
+details p{margin:0 0 14px;font-size:15px;color:var(--soft)}
+.end{text-align:center;padding:36px 0 calc(40px + env(safe-area-inset-bottom))}
+.end p{color:var(--soft);margin:8px 0 18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.walker{left:50%;transform:translateX(-50%)}.bub{opacity:1}}
+.f{fill:var(--fur)}.a{fill:var(--acc)}.w{fill:var(--bel)}.p{fill:var(--pk)}.fs{stroke:var(--fur)}.ps{stroke:var(--pk)}
+/* hoạt ảnh */
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.walk .la,.run .la{animation:step .36s ease-in-out infinite alternate}
+.walk .lb,.run .lb{animation:step .36s ease-in-out infinite alternate-reverse}
+.run .la,.run .lb{animation-duration:.14s}
+@keyframes step{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.tail{transform-box:fill-box;transform-origin:100% 100%;animation:wag .5s ease-in-out infinite alternate}
+.happy .tail,.run .tail{animation-duration:.13s}
+.sleep .tail{animation:none;transform:rotate(-40deg)}
+@keyframes wag{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.bod{transform-box:view-box;transform-origin:50% 100%}
+.walk .bod{animation:bob .36s ease-in-out infinite alternate}.run .bod{animation:bob .14s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2.5px)}}
+.ear{transform-box:fill-box;transform-origin:50% 8%}
+.run .ear{animation:flap .14s infinite alternate}@keyframes flap{to{transform:rotate(-38deg)}}
+.head{transform-box:fill-box;transform-origin:30% 80%}
+.sniff .head{animation:sniff .3s ease-in-out infinite alternate}@keyframes sniff{from{transform:rotate(14deg)}to{transform:rotate(22deg) translateY(1px)}}
+.happy .bod{animation:hop .45s ease-out infinite}@keyframes hop{50%{transform:translateY(-12px)}}
+.closed,.zz{display:none}
+.sleep .open,.happy .open{display:none}.sleep .closed,.happy .closed{display:inline}
+.sleep .zz{display:inline;animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-14px)}}
+.sleep .legs{display:none}.sleep .bod{transform:translateY(9px) scaleY(.92)}.sleep .head{transform:rotate(18deg) translate(-2px,4px)}
+.blink{animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:50% 50%}
+.v-side .front,.v-side .back,.v-front .side,.v-front .back,.v-back .side,.v-back .front{display:none}
+.fl{transform-box:fill-box}
+.walk .fa,.run .fa{animation:stepv .36s ease-in-out infinite alternate}.walk .fb,.run .fb{animation:stepv .36s ease-in-out infinite alternate-reverse}
+.run .fa,.run .fb{animation-duration:.14s}
+@keyframes stepv{from{transform:translateY(-4px)}to{transform:translateY(1px)}}
+.tb{transform-box:fill-box;transform-origin:50% 100%}
+.fhead{transform-box:view-box;transform-origin:50% 55%}
+.tilt .fhead{transform:rotate(-12deg)}.tiltR .fhead{transform:rotate(12deg)}
+.er{transform-origin:50% 8%}
+.run .front .ear,.run .back .ear{animation:flap2 .14s infinite alternate}@keyframes flap2{to{transform:rotate(-20deg)}}
+.run .front .er,.run .back .er{animation-name:flap3}@keyframes flap3{to{transform:rotate(20deg)}}
+#turn{transform-origin:50% 50%}
+.twirl #turn{animation:twirl .6s ease-in-out}@keyframes twirl{50%{transform:scaleX(-1)}}
+.held .fl,.held .leg{animation:dangle .5s ease-in-out infinite alternate}.held .fb,.held .lb{animation-direction:alternate-reverse}
+@keyframes dangle{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.held .tail{animation-duration:.12s}.held .shd{display:none}.held #turn{animation:sway 1s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.held .closed{display:none}.held .open{display:inline}
+#pet.drag{cursor:grabbing}
+.pop #turn{animation:pop .18s ease-out}@keyframes pop{50%{transform:scale(.9,1.06)}}
+
+
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>🐾 Thú Cưng</h1>
+  <p>Nuôi một bé thú cưng nhỏ xinh ngay trong điện thoại. Bé biết trò chuyện, biết làm nũng xin tiền để <b>giúp bạn tiết kiệm</b>.</p>
+  <div class="stage" aria-hidden="true">
+   <div class="walker" id="walker"><div class="bub">Gâu gâu! Nuôi em nha 💕</div><svg viewBox="0 -14 100 100" class="v-side"><g class="walk" id="wk"></g></svg></div>
+  </div>
+  <div class="btns"><a class="btn" href="https://phuongonline.github.io/pet/">Mở app ngay</a><a class="btn ghost" href="#cai">Cách cài ↓</a></div>
+ </div>
+</header>
+
+<main class="wrap">
+
+<section>
+ <h2>18 bé để chọn</h2>
+ <p class="sub">6 thú cưng quen thuộc và đủ 12 con giáp</p>
+ <div class="gal" id="gal"></div>
+ <p class="note">🎨 Đổi được 11 màu lông và tự đặt tên cho bé</p>
+</section>
+
+<section>
+ <h2>Bé làm được gì?</h2>
+ <p class="sub">Không chỉ để ngắm, bé còn sống cùng bạn mỗi ngày</p>
+ <div class="feat">
+  <div><b>💬</b><span><h3>Trò chuyện như thật</h3><p>Nhắn tin là bé trả lời bằng AI, dễ thương và ngắn gọn. Hỏi giá vàng, tỷ giá đô, bitcoin, bé tra giúp.</p></span></div>
+  <div><b>🐷</b><span><h3>Xin tiền để bạn tiết kiệm</h3><p>Thỉnh thoảng bé làm nũng xin tiền mua trà sữa, đi spa… Bạn quét mã QR chuyển vào <b>tài khoản tiết kiệm của chính bạn</b>. Có sổ ghi và nút rút tiền.</p></span></div>
+  <div><b>🎁</b><span><h3>Cửa hàng hơn 60 món quà</h3><p>Đồ ăn, đồ chơi, áo, mũ, kính, ổ nằm… Bé mặc đồ lên người thật, ăn và chơi ngay trên màn hình. Có bộ đồ Tết và Noel.</p></span></div>
+  <div><b>📅</b><span><h3>Nhắc ngày lễ</h3><p>Gần Noel, Tết, Valentine… bé nhắc bạn và đòi quà theo mùa.</p></span></div>
+  <div><b>🎮</b><span><h3>5 trò chơi phản xạ</h3><p>Bắt xương, né mèo, đập bóng… có âm thanh và tiếng kêu của bé.</p></span></div>
+  <div><b>🫳</b><span><h3>Vuốt ve, kéo đi, cho ăn</h3><p>Chạm để vuốt ve, kéo bé đi khắp màn hình, chạm sàn để thả xương. Mệt thì bé về ổ ngủ.</p></span></div>
+ </div>
+</section>
+
+<section>
+ <h2>Giá</h2>
+ <p class="sub">Trả một lần, nuôi mãi mãi, không mất phí hằng tháng</p>
+ <div class="price">
+  <div class="main"><small>Bé đầu tiên</small><big>500.000đ</big><small>đầy đủ mọi tính năng</small></div>
+  <div><small>Mỗi bé thêm</small><big>100.000đ</big><small>nuôi nhiều bé cùng lúc</small></div>
+ </div>
+ <ul class="ticks">
+  <li>Đổi qua lại giữa các bé đã mua, miễn phí</li>
+  <li>Đổi máy vẫn giữ được bé bằng mã đã mua</li>
+  <li>Tiền cho bé và tiền mua quà đều vào tài khoản tiết kiệm của bạn</li>
+ </ul>
+</section>
+
+<section>
+ <h2>Cách mua</h2>
+ <p class="sub">Chỉ vài phút, trả bằng mã QR ngân hàng</p>
+ <ol class="steps">
+  <li><h3>Mở app</h3><p>Bấm nút <b>Mở app ngay</b> ở trang này.</p></li>
+  <li><h3>Chọn bé</h3><p>Chọn con vật, màu lông, đặt tên rồi bấm <b>Mua</b>.</p></li>
+  <li><h3>Quét mã QR để chuyển khoản</h3><p>Mở app ngân hàng, quét mã, giữ nguyên nội dung chuyển khoản.</p></li>
+  <li><h3>Chờ xác nhận</h3><p>Shop thấy tiền và xác nhận là bé tự mở khoá. Hãy <b>chụp lại mã đơn</b> để khôi phục khi đổi máy.</p></li>
+  <li><h3>Nhập tài khoản tiết kiệm</h3><p>Nhập số tài khoản <b>của bạn</b>. Mỗi lần bé xin tiền, mã QR sẽ chuyển vào đó.</p></li>
+ </ol>
+</section>
+
+<section id="cai">
+ <h2>Cài ra màn hình chính</h2>
+ <p class="sub">Để mở bé như một app thật, toàn màn hình</p>
+ <div class="tabs" role="tablist"><button class="on" data-os="ios">iPhone</button><button data-os="and">Android</button></div>
+ <div class="phone" aria-hidden="true"><div class="apps">
+  <span><i></i>Ảnh</span><span><i></i>Camera</span><span><i></i>Zalo</span><span><i></i>Ngân hàng</span>
+  <span><i></i>Lịch</span><span><i></i>Đồng hồ</span><span class="me"><i><svg viewBox="0 -14 100 100" class="v-front"><g class="idle" id="ico"></g></svg></i>Thú Cưng</span><span><i></i>Nhạc</span>
+ </div></div>
+ <ol class="steps" id="ios">
+  <li><h3>Mở link bằng Safari</h3><p>Nếu đang ở trong Zalo hay Facebook, bấm <b>⋯</b> rồi chọn <b>Mở bằng Safari</b>.</p></li>
+  <li><h3>Bấm nút Chia sẻ <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2f7cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span></h3><p>Ở thanh dưới cùng của Safari (máy mới có thể phải bấm <b>⋯</b> trước).</p></li>
+  <li><h3>Chọn "Thêm vào MH chính" <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#5a3a22" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span></h3><p>Kéo danh sách xuống một chút là thấy.</p></li>
+  <li><h3>Bấm "Thêm"</h3><p>Biểu tượng <b>Thú Cưng</b> hiện ra trên màn hình chính. Từ giờ chỉ cần chạm vào đó.</p></li>
+ </ol>
+ <ol class="steps" id="and" hidden>
+  <li><h3>Mở link bằng Chrome</h3><p>Nếu đang ở trong Zalo hay Facebook, chọn <b>Mở bằng trình duyệt</b>.</p></li>
+  <li><h3>Bấm dấu ⋮</h3><p>Ở góc trên bên phải của Chrome.</p></li>
+  <li><h3>Chọn "Thêm vào màn hình chính"</h3><p>Hoặc "Cài đặt ứng dụng" nếu có.</p></li>
+  <li><h3>Bấm "Thêm"</h3><p>Biểu tượng <b>Thú Cưng</b> hiện ra trên màn hình chính.</p></li>
+ </ol>
+</section>
+
+<section>
+ <h2>Câu hỏi thường gặp</h2>
+ <p class="sub">&nbsp;</p>
+ <details><summary>Bé trò chuyện được bao nhiêu?</summary><p>Mỗi máy được khoảng 80 tin nhắn mỗi ngày. Hết lượt thì bé xin đi ngủ, sáng mai nói chuyện tiếp. Lúc đông người dùng, bé có thể trả lời chậm một chút.</p></details>
+ <details><summary>Bé có đọc tin tức không?</summary><p>Bé tra được giá vàng, tỷ giá đô và bitcoin. Giá vàng là giá thế giới quy đổi để tham khảo, vàng SJC trong nước thường cao hơn. Tin tức và thời tiết thì bé chưa đọc được.</p></details>
+ <details><summary>Tiền cho bé đi đâu?</summary><p>Vào chính tài khoản ngân hàng bạn đã nhập. Shop không giữ tiền này. App chỉ giúp nhắc và ghi sổ, bạn rút ra lúc nào cũng được.</p></details>
+ <details><summary>Đổi điện thoại thì sao?</summary><p>Mở app trên máy mới, bấm <b>Đổi bé</b>, nhập mã đơn đã mua vào ô "Mã đã mua" rồi bấm <b>Khôi phục</b>.</p></details>
+ <details><summary>Xoá dữ liệu Safari có mất bé không?</summary><p>Bé đã mua thì khôi phục lại được bằng mã. Riêng sổ ghi tiền, quà và đồ đã mua lưu trên máy nên sẽ mất, vì vậy đừng xoá dữ liệu trang này.</p></details>
+ <details><summary>Có phải tải từ App Store không?</summary><p>Không cần. Thú Cưng chạy ngay trên trình duyệt, cài ra màn hình chính là dùng như app thật, không tốn dung lượng.</p></details>
+</section>
+
+<div class="end">
+ <h2>Đón bé về nhà nhé 💕</h2>
+ <p>Bé đang chờ bạn đặt tên đó!</p>
+ <a class="btn" href="https://phuongonline.github.io/pet/">Mở app ngay</a>
+</div>
+
+</main>
+
+<script>
+{
+// ===== Bộ vẽ thú cưng =====
+const O='#5a3a22',E='#2b1a12',ST=`stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`,HORN='#f6e7c6';
+const KINDS={
+ dog:{n:'Chó',name:'Cún Bông',snd:'Gâu gâu',food:'🦴',c:'#ffffff',ear:'flop',sn:'dog',tail:'dog',legs:4,collar:1,tuft:1},
+ cat:{n:'Mèo',name:'Mèo Mướp',snd:'Meo meo',food:'🐟',c:'#fbe6c2',ear:'point',sn:'cat',tail:'long',legs:4,collar:1},
+ rabbit:{n:'Thỏ',name:'Thỏ Bông',snd:'Púc púc',food:'🥕',c:'#ffffff',ear:'long',sn:'cat',tail:'pom',legs:4},
+ fish:{n:'Cá',name:'Cá Vàng',snd:'Blub blub',food:'🦐',c:'#ffb347',body:'fish'},
+ bird:{n:'Chim',name:'Chim Sẻ',snd:'Chíp chíp',food:'🌾',c:'#a9d6ff',ear:'none',sn:'beak',tail:'feather',legs:2,wing:1,tuft:1},
+ snake:{n:'Rắn',name:'Rắn Xanh',snd:'Xì xì',food:'🥚',c:'#a6e3a0',body:'snake'},
+ mouse:{n:'Chuột',name:'Chuột Tí',snd:'Chít chít',food:'🧀',c:'#c3c3cb',ear:'big',sn:'cat',tail:'thin',legs:4},
+ ox:{n:'Trâu',name:'Trâu Sửu',snd:'Ụm bò',food:'🌿',c:'#9a8a80',ear:'small',sn:'muz',tail:'tuft',legs:4,horn:'ox'},
+ tiger:{n:'Hổ',name:'Hổ Dần',snd:'Gừ gừ',food:'🍖',c:'#f7a65e',ear:'round',sn:'cat',tail:'long',legs:4,stripes:1},
+ dragon:{n:'Rồng',name:'Rồng Thìn',snd:'Grào',food:'🍑',c:'#a6e3a0',ear:'small',sn:'muz',tail:'long',legs:4,horn:'dragon',spikes:1,whisk:1},
+ horse:{n:'Ngựa',name:'Ngựa Ngọ',snd:'Hí hí',food:'🥕',c:'#c98f5e',ear:'point',sn:'muz',tail:'horse',legs:4,mane:1},
+ goat:{n:'Dê',name:'Dê Mùi',snd:'Be be',food:'🌿',c:'#f6f1e8',ear:'small',sn:'muz',tail:'pom',legs:4,horn:'goat',beard:1},
+ monkey:{n:'Khỉ',name:'Khỉ Thân',snd:'Éc éc',food:'🍌',c:'#b98057',ear:'round',sn:'monkey',tail:'long',legs:4},
+ rooster:{n:'Gà',name:'Gà Dậu',snd:'Ò ó o',food:'🌽',c:'#ffffff',ear:'none',sn:'beak',tail:'feather',legs:2,wing:1,comb:1},
+ pig:{n:'Heo',name:'Heo Hợi',snd:'Ụt ịt',food:'🍎',c:'#ffc2d4',ear:'small',sn:'pig',tail:'curl',legs:4},
+};
+const PETS=['dog','cat','rabbit','fish','bird','snake'];
+const ZODIAC=[['Tý','mouse'],['Sửu','ox'],['Dần','tiger'],['Mão','cat'],['Thìn','dragon'],['Tỵ','snake'],['Ngọ','horse'],['Mùi','goat'],['Thân','monkey'],['Dậu','rooster'],['Tuất','dog'],['Hợi','pig']];
+const COLORS=[['Trắng','#ffffff'],['Kem','#fbe6c2'],['Vàng','#ffd66b'],['Cam','#f7a65e'],['Nâu','#b98057'],['Xám','#c3c3cb'],['Đen','#57525c'],['Hồng','#ffc2d4'],['Xanh dương','#a9d6ff'],['Xanh lá','#a6e3a0'],['Tím','#d4bcff']];
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function petVars(c){return `--fur:${c};--acc:${mix(c,'#c98a64',.32)};--bel:${mix(c,'#fff8ee',.6)};--pk:${mix(c,'#ff9fb8',.45)}`}
+const EYE=(x,y,r=1)=>`<g class="eye blink"><ellipse cx="${x}" cy="${y}" rx="${4*r}" ry="${5*r}" fill="${E}"/><circle cx="${x+1.4*r}" cy="${y-2*r}" r="${1.6*r}" fill="#fff"/></g>`;
+const SHUT=(x,y)=>`<path d="M${x-4.5} ${y+1} q4.5 -4.5 9 0"/>`;
+const eyes2=y=>`<g class="open">${EYE(41,y)}${EYE(59,y)}</g><g class="closed" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round">${SHUT(41,y)}${SHUT(59,y)}</g>`;
+const tube=(d,w,cls='fs')=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w+4.4}" stroke-linecap="round"/><path d="${d}" fill="none" class="${cls}" stroke-width="${w}" stroke-linecap="round"/>`;
+const CHEEK=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="2.6" fill="#ff8aa5" opacity=".7"/>`;
+
+// ---- nhìn ngang (mặt quay phải) ----
+function sideTail(P){switch(P.tail){
+ case 'dog':return `<path class="tail f" d="M20 52 q-12 -6 -9 -20 q5 2 6 10 q1 6 6 8z" ${ST}/>`;
+ case 'long':return `<g class="tail">${tube('M22 54 q-14 -2 -12 -20 q1 -6 6 -6',3.6)}</g>`;
+ case 'thin':return `<g class="tail">${tube('M22 58 q-12 4 -14 -8 q-1 -8 6 -8',1.6,'ps')}</g>`;
+ case 'pom':return `<circle class="tail w" cx="19" cy="50" r="7" ${ST}/>`;
+ case 'curl':return `<path class="tail" d="M20 54 q-8 2 -8 -4 q0 -5 5 -3 q3 2 -1 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+ case 'tuft':return `<g class="tail"><path d="M21 52 q-8 4 -9 16" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M12 64 q-4 6 0 9 q4 -2 3 -9z" class="a" ${ST}/></g>`;
+ case 'horse':return `<path class="tail a" d="M22 48 q-14 0 -14 24 q5 -4 8 -2 q1 -12 8 -14z" ${ST}/>`;
+ case 'feather':return `<g class="tail"><path d="M30 52 q-18 -12 -14 -28 q8 6 18 22z" class="a" ${ST}/><path d="M30 55 q-22 -4 -22 -18 q10 0 24 12z" class="f" ${ST}/></g>`;
+ default:return ''}}
+function sideLegs(P){
+ if(P.legs===2)return `<g class="legs" stroke="#e08a1e" stroke-width="2.6" fill="none" stroke-linecap="round"><path class="leg la" d="M44 70 v10 h5"/><path class="leg lb" d="M53 70 v10 h5"/></g>`;
+ return `<g class="legs f" ${ST}><rect class="leg la" x="24" y="60" width="9" height="18" rx="4.5"/><rect class="leg lb" x="34" y="61" width="9" height="17" rx="4.5"/><rect class="leg lb" x="52" y="61" width="9" height="17" rx="4.5"/><rect class="leg la" x="62" y="60" width="9" height="18" rx="4.5"/></g>`}
+function sideEarsBack(P){switch(P.ear){
+ case 'point':return `<path d="M54 20 L56 1 L71 13z" class="f" ${ST}/><path d="M57 15 L58 6 L65 12z" class="a"/>`;
+ case 'long':return `<path class="ear f" d="M60 16 q-8 -26 0 -30 q8 2 6 30z" ${ST}/><path d="M61 10 q-4 -16 0 -20 q3 2 2 20z" class="p"/>`;
+ case 'round':return `<circle cx="56" cy="14" r="8" class="f" ${ST}/><circle cx="56" cy="14" r="4.5" class="a"/>`;
+ case 'big':return `<circle cx="55" cy="13" r="12" class="f" ${ST}/><circle cx="55" cy="13" r="7.5" class="p"/>`;
+ case 'small':return `<path class="ear a" d="M52 22 q-10 -8 -15 -4 q4 9 15 10z" ${ST}/>`;
+ default:return ''}}
+function sideHorn(P){switch(P.horn){
+ case 'ox':return `<path d="M62 14 q0 -12 10 -14 q-4 5 -3 14z" fill="${HORN}" ${ST}/>`;
+ case 'goat':return `<path d="M62 14 q-6 -14 -18 -8 q9 1 11 12z" fill="${HORN}" ${ST}/>`;
+ case 'dragon':return `<path d="M60 14 q-2 -12 -10 -16 l4 9 l-6 -2 q6 6 6 12z" fill="${HORN}" ${ST}/><path d="M68 12 q2 -10 -2 -16 l6 7 l2 -6 q2 9 -1 15z" fill="${HORN}" ${ST}/>`;
+ default:return ''}}
+function sideSnout(P){switch(P.sn){
+ case 'dog':return `<ellipse cx="84" cy="42" rx="12" ry="9" class="w"/><ellipse cx="94" cy="39" rx="4.2" ry="3.4" fill="${E}"/><circle cx="92.6" cy="37.8" r="1.1" fill="#fff"/><path d="M86 47 q3 3 6 0" fill="none" stroke="${E}" stroke-width="1.8" stroke-linecap="round"/>`;
+ case 'cat':return `<path d="M88 37.5 l4.5 -1 l-2 4z" fill="#ff7c98" stroke="${E}" stroke-width="1" stroke-linejoin="round"/><path d="M84 43.5 q2.5 2.2 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/><g stroke="${O}" stroke-width="1.1" stroke-linecap="round"><path d="M84 40 l14 -3"/><path d="M84 42 l14 2"/></g>`;
+ case 'pig':return `<ellipse cx="90" cy="38" rx="5" ry="7.5" class="p" ${ST}/><ellipse cx="91.5" cy="36.5" rx="1.2" ry="2" fill="${E}"/><path d="M83 47 q3 2.5 6 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'muz':return `<ellipse cx="84" cy="43" rx="12" ry="10" class="a" ${ST}/><ellipse cx="91.5" cy="40" rx="1.7" ry="1.3" fill="${E}"/><path d="M83 49 q3 2 6 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`+(P.whisk?`<g fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"><path d="M92 46 q9 2 7 12"/><path d="M90 48 q5 5 1 12"/></g>`:'');
+ case 'beak':return `<path d="M88 31 L101 36 L88 41z" fill="#ffb03b" ${ST}/>`+(P.comb?`<path d="M86 41 q3 8 -2 10 q-3 -4 0 -10z" fill="#e8414f" ${ST}/>`:'');
+ case 'monkey':return `<ellipse cx="79" cy="38" rx="12.5" ry="13" class="w"/><circle cx="88" cy="38" r="1.1" fill="${E}"/><path d="M82 45 q3.5 3 7 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ default:return ''}}
+function sideHead(P){
+ let h='<g class="head">';
+ if(P.collar)h+=`<path d="M58 52 q10 6 18 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/><circle cx="67" cy="58" r="3" fill="#ffc83d" stroke="${O}" stroke-width="1.2"/>`;
+ h+=sideHorn(P)+sideEarsBack(P);
+ if(P.mane)h+=`<path d="M64 10 q-16 2 -20 14 q4 1 3 6 q4 0 3 6 q4 1 3 7 l12 -6z" class="a" ${ST}/>`;
+ if(P.comb)h+=`<path d="M59 14 q-1 -9 5 -7 q1 -7 7 -3 q4 -5 7 2 q2 5 -4 8z" fill="#e8414f" ${ST}/>`;
+ h+=`<circle cx="68" cy="34" r="23" class="f" ${ST}/>`;
+ if(P.stripes)h+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M62 12 q1 5 -2 8"/><path d="M70 11 q1 5 -1 8"/><path d="M48 32 q5 1 7 4"/></g>`;
+ h+=sideSnout(P);
+ if(P.beard)h+=`<path d="M80 52 l3 9 l3 -8z" class="w" ${ST}/>`;
+ h+=CHEEK(P.sn==='beak'?80:78,45);
+ h+=`<g class="open">${EYE(78,32)}</g><path class="closed" d="M73.5 33 q4.5 -4.5 9 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>`;
+ if(P.ear==='flop')h+=`<path class="ear a" d="M55 18 q-12 2 -10 22 q2 9 9 6 q6 -8 5 -26z" ${ST}/>`;
+ if(P.ear==='small'&&P.sn==='pig')h+=`<path d="M58 14 l-4 -10 l12 6z" class="a" ${ST}/>`;
+ if(P.tuft&&P.legs===2)h+=`<path d="M64 12 q1 -9 8 -8 q-5 2 -4 8" class="f" ${ST}/>`;
+ else if(P.tuft)h+=`<path d="M64 12 q3 -6 7 -2" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+ return h+'</g>'}
+function sideView(P){
+ if(P.body==='fish')return `<g class="side"><g class="bod"><path class="tail a" d="M30 50 L10 34 Q15 50 10 66 Z" ${ST}/><path d="M44 33 q12 -16 26 -2z" class="a" ${ST}/><ellipse cx="55" cy="50" rx="30" ry="20" class="f" ${ST}/><ellipse cx="58" cy="60" rx="18" ry="7" class="w"/><g class="head"><path d="M66 32 q4 18 0 36" fill="none" stroke="${O}" stroke-width="1.6" opacity=".5"/><g class="open">${EYE(73,44)}</g><path class="closed" d="M68.5 45 q4.5 -4.5 9 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>${CHEEK(74,54)}<path d="M84 52 q-3 2.5 -6 0" fill="none" stroke="${E}" stroke-width="1.8" stroke-linecap="round"/><path class="ear a" d="M54 54 q-10 4 -6 14 q8 -4 6 -14z" ${ST}/></g></g></g>`;
+ if(P.body==='snake')return `<g class="side"><g class="bod">${tube('M10 76 q10 -12 20 0 t20 0 t18 -6 q6 -6 8 -14',11)}<g class="a"><circle cx="20" cy="70" r="2"/><circle cx="40" cy="78" r="2"/><circle cx="58" cy="72" r="2"/></g><g class="head"><ellipse cx="78" cy="46" rx="16" ry="12" class="f" ${ST}/><g class="open">${EYE(82,41,.85)}</g><path class="closed" d="M78 42 q4 -4 8 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>${CHEEK(83,51)}<circle cx="91.5" cy="45" r="1.1" fill="${E}"/><path d="M93 51 l6 1 l3 -2 m-3 2 l3 2" fill="none" stroke="#e8414f" stroke-width="1.6" stroke-linecap="round"/></g></g></g>`;
+ let s='<g class="side"><g class="bod">'+sideTail(P)+sideLegs(P);
+ if(P.spikes)s+=`<path d="M22 48 l4 -9 l4 6 l5 -9 l4 7 l5 -9 l4 8 l4 -6 l3 10z" class="a" ${ST}/>`;
+ s+=P.legs===2?`<ellipse cx="48" cy="58" rx="22" ry="16" class="f" ${ST}/><ellipse cx="52" cy="64" rx="12" ry="7" class="w"/><ellipse cx="42" cy="56" rx="13" ry="8.5" class="a" ${ST} transform="rotate(-14 42 56)"/>`
+  :`<ellipse cx="45" cy="58" rx="26" ry="17" class="f" ${ST}/><ellipse cx="48" cy="64" rx="14" ry="8" class="w"/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M30 44 q3 5 1 10"/><path d="M40 41 q3 5 1 10"/><path d="M50 42 q3 5 1 9"/></g>`;
+ return s+sideHead(P)+'</g></g>'}
+
+// ---- nhìn thẳng / sau lưng ----
+function frontEars(P){switch(P.ear){
+ case 'flop':return `<path class="ear a" d="M31 16 q-12 2 -9 22 q2 9 9 5 q5 -9 4 -26z" ${ST}/><path class="ear er a" d="M69 16 q12 2 9 22 q-2 9 -9 5 q-5 -9 -4 -26z" ${ST}/>`;
+ case 'point':return `<g class="ear"><path d="M32 22 L29 1 L46 11z" class="f" ${ST}/><path d="M34 16 L32 7 L41 12z" class="a"/></g><g class="ear er"><path d="M68 22 L71 1 L54 11z" class="f" ${ST}/><path d="M66 16 L68 7 L59 12z" class="a"/></g>`;
+ case 'long':return `<g class="ear"><path d="M42 14 q-10 -26 -2 -30 q8 4 8 30z" class="f" ${ST}/><path d="M42 8 q-5 -14 -1 -19 q4 4 4 19z" class="p"/></g><g class="ear er"><path d="M58 14 q10 -26 2 -30 q-8 4 -8 30z" class="f" ${ST}/><path d="M58 8 q5 -14 1 -19 q-4 4 -4 19z" class="p"/></g>`;
+ case 'round':return `<g class="ear"><circle cx="31" cy="15" r="8" class="f" ${ST}/><circle cx="31" cy="15" r="4.5" class="a"/></g><g class="ear er"><circle cx="69" cy="15" r="8" class="f" ${ST}/><circle cx="69" cy="15" r="4.5" class="a"/></g>`;
+ case 'big':return `<g class="ear"><circle cx="29" cy="14" r="12" class="f" ${ST}/><circle cx="29" cy="14" r="7.5" class="p"/></g><g class="ear er"><circle cx="71" cy="14" r="12" class="f" ${ST}/><circle cx="71" cy="14" r="7.5" class="p"/></g>`;
+ case 'small':return P.sn==='pig'?`<path class="ear a" d="M33 18 l-6 -12 l14 6z" ${ST}/><path class="ear er a" d="M67 18 l6 -12 l-14 6z" ${ST}/>`
+  :`<path class="ear a" d="M31 24 q-12 -6 -16 0 q6 7 16 5z" ${ST}/><path class="ear er a" d="M69 24 q12 -6 16 0 q-6 7 -16 5z" ${ST}/>`;
+ default:return ''}}
+function frontHorn(P){switch(P.horn){
+ case 'ox':return `<path d="M36 16 q-10 -4 -10 -14 q5 5 13 8z" fill="${HORN}" ${ST}/><path d="M64 16 q10 -4 10 -14 q-5 5 -13 8z" fill="${HORN}" ${ST}/>`;
+ case 'goat':return `<path d="M40 12 q-10 -10 -18 -2 q8 -2 13 8z" fill="${HORN}" ${ST}/><path d="M60 12 q10 -10 18 -2 q-8 -2 -13 8z" fill="${HORN}" ${ST}/>`;
+ case 'dragon':return `<path d="M40 12 q-4 -10 -12 -14 l5 8 l-7 -1 q8 4 9 10z" fill="${HORN}" ${ST}/><path d="M60 12 q4 -10 12 -14 l-5 8 l7 -1 q-8 4 -9 10z" fill="${HORN}" ${ST}/>`;
+ default:return ''}}
+function frontSnout(P){switch(P.sn){
+ case 'dog':return `<ellipse cx="50" cy="42" rx="11" ry="8" class="w"/><ellipse cx="50" cy="38.5" rx="4.4" ry="3.3" fill="${E}"/><circle cx="48.8" cy="37.6" r="1.1" fill="#fff"/><path d="M45 44 q2.5 2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'cat':return `<path d="M47.5 38 h5 l-2.5 3z" fill="#ff7c98" stroke="${E}" stroke-width="1" stroke-linejoin="round"/><path d="M45 42 q2.5 2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/><g stroke="${O}" stroke-width="1.1" stroke-linecap="round"><path d="M28 37 l12 3"/><path d="M28 43 l12 -1"/><path d="M72 37 l-12 3"/><path d="M72 43 l-12 -1"/></g>`;
+ case 'pig':return `<ellipse cx="50" cy="40" rx="9" ry="6.5" class="p" ${ST}/><ellipse cx="47" cy="40" rx="1.4" ry="2.2" fill="${E}"/><ellipse cx="53" cy="40" rx="1.4" ry="2.2" fill="${E}"/><path d="M46 48.5 q4 3 8 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'muz':return `<ellipse cx="50" cy="43" rx="13" ry="9" class="a" ${ST}/><circle cx="45.5" cy="41.5" r="1.6" fill="${E}"/><circle cx="54.5" cy="41.5" r="1.6" fill="${E}"/><path d="M46 47 q4 2.5 8 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`+(P.whisk?`<g fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"><path d="M38 44 q-10 2 -10 12"/><path d="M62 44 q10 2 10 12"/></g>`:'');
+ case 'beak':return `<path d="M45 37 L55 37 L50 45z" fill="#ffb03b" ${ST}/>`+(P.comb?`<path d="M48 45 q2 7 4 0" fill="#e8414f" ${ST}/>`:'');
+ case 'monkey':return `<circle cx="48.5" cy="39.5" r="1.1" fill="${E}"/><circle cx="51.5" cy="39.5" r="1.1" fill="${E}"/><path d="M45 44 q5 4 10 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ default:return ''}}
+function frontTail(P,back){
+ if(back)switch(P.tail){
+  case 'dog':return `<path class="tail tb f" d="M47 76 q-7 -12 1 -24 q5 4 3 11 q-2 7 1 13z" ${ST}/>`;
+  case 'long':return `<g class="tail tb">${tube('M50 74 q-8 -10 -2 -24 q3 -5 7 -3',3.6)}</g>`;
+  case 'thin':return `<g class="tail tb">${tube('M50 76 q-10 -6 -4 -20 q3 -5 7 -2',1.6,'ps')}</g>`;
+  case 'pom':return `<circle class="tail tb w" cx="50" cy="68" r="7" ${ST}/>`;
+  case 'curl':return `<path class="tail tb" d="M50 72 q-6 -2 -4 -8 q4 -4 7 0 q1 4 -3 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  case 'tuft':return `<g class="tail tb"><path d="M50 70 q-4 6 -2 12" stroke="${O}" stroke-width="2.4" fill="none"/><path d="M48 80 q-3 5 1 7 q3 -2 1 -7z" class="a" ${ST}/></g>`;
+  case 'horse':return `<path class="tail tb a" d="M46 66 q-8 12 -2 22 q6 -2 10 -6 q-2 -8 0 -16z" ${ST}/>`;
+  default:return ''}
+ switch(P.tail){
+  case 'dog':return `<path class="tail f" d="M64 58 q12 -8 10 -22 q-5 3 -6 10 q-2 7 -8 8z" ${ST}/>`;
+  case 'long':return `<g class="tail">${tube('M64 66 q14 -2 12 -18 q-1 -5 -6 -5',3.6)}</g>`;
+  case 'thin':return `<g class="tail">${tube('M64 70 q14 0 12 -16 q-1 -5 -6 -4',1.6,'ps')}</g>`;
+  case 'curl':return `<path class="tail" d="M66 66 q8 0 7 -6 q-1 -4 -5 -2 q-2 2 1 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  case 'tuft':return `<g class="tail"><path d="M66 64 q8 2 9 12" stroke="${O}" stroke-width="2.4" fill="none"/><path d="M75 74 q-2 6 2 8 q3 -3 -2 -8z" class="a" ${ST}/></g>`;
+  case 'horse':return `<path class="tail a" d="M64 56 q14 2 14 24 q-5 -3 -8 -1 q0 -12 -8 -15z" ${ST}/>`;
+  default:return ''}}
+function fbView(P,back){
+ const cls=back?'back':'front',y=back?30:32;
+ if(P.body==='fish'){
+  let s=`<g class="${cls}"><g class="bod"><path d="M44 30 q6 -14 12 0z" class="a" ${ST}/><path class="ear a" d="M32 52 q-12 -2 -12 10 q8 0 12 -6z" ${ST}/><path class="ear er a" d="M68 52 q12 -2 12 10 q-8 0 -12 -6z" ${ST}/>`;
+  if(back)return s+`<path class="tail tb a" d="M50 64 l-10 16 h20z" ${ST}/><ellipse cx="50" cy="48" rx="20" ry="22" class="f" ${ST}/></g></g>`;
+  return s+`<ellipse cx="50" cy="48" rx="20" ry="22" class="f" ${ST}/><ellipse cx="50" cy="60" rx="11" ry="7" class="w"/><g class="fhead">${eyes2(42)}${CHEEK(37,52)}${CHEEK(63,52)}<ellipse cx="50" cy="55" rx="3" ry="2.6" fill="none" stroke="${E}" stroke-width="1.8"/></g></g></g>`}
+ if(P.body==='snake'){
+  let s=`<g class="${cls}"><g class="bod">${tube('M30 76 q20 8 40 0',10)}${tube('M33 68 q17 7 34 0',9)}${tube('M38 60 q12 5 24 0',8)}${tube('M50 60 v-10',8)}`;
+  if(back)return s+`<g class="fhead"><ellipse cx="50" cy="38" rx="15" ry="13" class="f" ${ST}/><g class="a"><circle cx="45" cy="34" r="2"/><circle cx="55" cy="34" r="2"/><circle cx="50" cy="42" r="2"/></g></g></g></g>`;
+  return s+`<g class="fhead"><ellipse cx="50" cy="38" rx="15" ry="13" class="f" ${ST}/><g class="open">${EYE(44,36,.85)}${EYE(56,36,.85)}</g><g class="closed" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round">${SHUT(44,36)}${SHUT(56,36)}</g>${CHEEK(39,43)}${CHEEK(61,43)}<path d="M50 50 v5 l-2 3 m2 -3 l2 3" fill="none" stroke="#e8414f" stroke-width="1.6" stroke-linecap="round"/></g></g></g>`}
+ let s=`<g class="${cls}"><g class="bod">`;
+ if(P.legs===2&&P.tail==='feather')s+=`<g class="tail tb"><path d="M50 60 q-22 -6 -24 -22 q12 2 24 18z" class="a" ${ST}/><path d="M50 60 q22 -6 24 -22 q-12 2 -24 18z" class="a" ${ST}/></g>`;
+ else if(!back)s+=frontTail(P,false);
+ s+=P.legs===2?`<g class="legs" stroke="#e08a1e" stroke-width="2.6" fill="none" stroke-linecap="round"><path class="fl fa" d="M44 72 v9 m-3 0 h6"/><path class="fl fb" d="M56 72 v9 m-3 0 h6"/></g>`
+  :`<g class="legs f" ${ST}><rect class="fl fa" x="37" y="64" width="11" height="16" rx="5.5"/><rect class="fl fb" x="52" y="64" width="11" height="16" rx="5.5"/></g>`;
+ if(P.wing)s+=`<ellipse cx="31" cy="62" rx="6" ry="11" class="a" ${ST} transform="rotate(14 31 62)"/><ellipse cx="69" cy="62" rx="6" ry="11" class="a" ${ST} transform="rotate(-14 69 62)"/>`;
+ if(P.spikes&&back)s+=`<path d="M44 74 l6 -8 l6 8z M44 62 l6 -8 l6 8z" class="a" ${ST}/>`;
+ s+=`<ellipse cx="50" cy="62" rx="20" ry="16" class="f" ${ST}/>`;
+ if(P.spikes&&back)s+=`<path d="M45 70 l5 -7 l5 7z M45 58 l5 -7 l5 7z" class="a" ${ST}/>`;
+ if(!back)s+=`<ellipse cx="50" cy="67" rx="11" ry="8" class="w"/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M31 58 q5 1 7 4"/><path d="M69 58 q-5 1 -7 4"/>${back?'<path d="M42 54 q8 3 16 0"/><path d="M42 62 q8 3 16 0"/>':''}</g>`;
+ if(back)s+=frontTail(P,true);
+ if(P.collar&&!back)s+=`<path d="M37 50 q13 8 26 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="55" r="3" fill="#ffc83d" stroke="${O}" stroke-width="1.2"/>`;
+ s+='<g class="fhead">'+frontHorn(P)+frontEars(P);
+ if(P.comb)s+=`<path d="M42 ${y-16} q-1 -8 5 -6 q1 -7 7 -3 q5 -4 6 3 q3 5 -2 8z" fill="#e8414f" ${ST}/>`;
+ s+=`<circle cx="50" cy="${y}" r="22" class="f" ${ST}/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M50 ${y-21} v6"/><path d="M43 ${y-20} q1 4 3 5"/><path d="M57 ${y-20} q-1 4 -3 5"/></g>`;
+ if(back){
+  if(P.mane)s+=`<path d="M45 ${y-22} h10 v36 q-5 4 -10 0z" class="a" ${ST}/>`;
+  if(P.collar)s+=`<path d="M36 46 q14 6 28 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/>`;
+ }else{
+  if(P.sn==='monkey')s+=`<ellipse cx="50" cy="35" rx="16" ry="14" class="w"/>`;
+  if(P.mane)s+=`<path d="M43 12 q7 -12 14 0 q-7 -3 -14 0z" class="a" ${ST}/>`;
+  s+=frontSnout(P);
+  if(P.beard)s+=`<path d="M47 51 l3 9 l3 -9z" class="w" ${ST}/>`;
+  s+=CHEEK(36,40)+CHEEK(64,40)+eyes2(P.sn==='muz'?29:31);
+ }
+ if(P.tuft&&P.legs===2)s+=`<path d="M48 ${y-21} q0 -9 7 -9 q-5 3 -3 9" class="f" ${ST}/>`;
+ else if(P.tuft)s+=`<path d="M46 ${y-21} q3 -6 7 -2" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+ return s+'</g></g></g>'}
+function buildPet(kind){const P=KINDS[kind]||KINDS.dog;
+ return `<ellipse class="shd" cx="50" cy="84" rx="28" ry="4.5" fill="#000" opacity=".1"/>`+sideView(P)+fbView(P,false)+fbView(P,true)+`<text class="zz" x="82" y="10" font-size="12" font-weight="800" fill="#7a8fc9">z z</text>`}
+
+const set=(el,c)=>petVars(c).split(';').forEach(x=>{const [k,v]=x.split(':');el.style.setProperty(k,v)});
+const wk=document.getElementById('wk');wk.innerHTML=buildPet('dog');set(document.getElementById('walker'),'#ffffff');
+const ico=document.getElementById('ico');ico.innerHTML=buildPet('dog');set(ico.closest('i'),'#ffffff');
+const LIST=[['dog','Chó'],['cat','Mèo'],['rabbit','Thỏ'],['fish','Cá'],['bird','Chim'],['snake','Rắn'],...ZODIAC.filter(z=>!['cat','dog','snake'].includes(z[1])).map(z=>[z[1],'Tuổi '+z[0]])];
+const cols=['#ffffff','#fbe6c2','#ffd66b','#f7a65e','#c3c3cb','#ffc2d4','#a9d6ff','#a6e3a0','#d4bcff'];
+document.getElementById('gal').innerHTML=LIST.map(([k,n],i)=>{const c=i<6?cols[i%cols.length]:KINDS[k].c;return `<div><span class="mini v-front" style="display:block;${petVars(c)}"><svg viewBox="0 -14 100 100"><g class="idle">${buildPet(k)}</g></svg></span>${n}</div>`}).join('');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('ios').hidden=b.dataset.os!=='ios';document.getElementById('and').hidden=b.dataset.os!=='and'});
+if(/Android/i.test(navigator.userAgent))document.querySelector('.tabs button[data-os=and]').click();
+}
+</script>
+</body>
+</html>
