@@ -739,7 +739,7 @@ function frame(now){
 }
 // ===== Cửa hàng (bản bán trên GitHub) =====
 var SHOP=/github\.io$/.test(location.hostname);
-const PRICE1=500000,PRICE2=100000,SELLER={bin:'970407',acc:'19038277313012',holder:'TRAN THI NGOC',bank:'Techcombank'};
+const PRICE1=49000,PRICE2=29000,SELLER={bin:'970407',acc:'19038277313012',holder:'TRAN THI NGOC',bank:'Techcombank'};
 const FS='https://firestore.googleapis.com/v1/projects/phuong-online/databases/(default)/documents/pet_orders',FKEY='AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA';
 let OWN=ld('petOwn',{}),PEND=ld('petPend',{});
 const owns=k=>!SHOP||!!OWN[k];
