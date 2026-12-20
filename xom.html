@@ -694,7 +694,7 @@ const music=(()=>{let AC=null,G=null,T=null,on=ld('xomMusic',true),beat=0,night=
 function worldTick(dt){
   for(const o of NPCS){if(o.tx==null)continue;const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);
     if(d<3){o.tx=null;nmode(o,'idle');ndraw(o);continue}const m=Math.min(d,70*dt);o.x+=dx/d*m;o.y+=dy/d*m;if(Math.abs(dx)>1)o.face=dx>0?1:-1;ndraw(o)}
-  if(drag&&drag.on&&drag.cx!=null){const ed=drag.cx<60?-1:drag.cx>innerWidth-60?1:0;if(ed){camT=clampCam(camT+ed*420*dt);cam=camT;S.x=Math.max(B.x0-10,Math.min(B.x1+10,drag.cx+cam-PW/2))}}
+  if(drag&&drag.on&&drag.cx!=null){const ed=drag.cx<60?-1:drag.cx>innerWidth-60?1:0;drag.edge=ed;if(ed){S.face=ed;pose.setAttribute('class','run');setView('side');camT=clampCam(camT+ed*420*dt);cam=camT;S.x=Math.max(B.x0-10,Math.min(B.x1+10,drag.cx+cam-PW/2))}}
   if(!follow&&performance.now()-lastUser>9000)follow=true;
   if(follow&&!pan)camT=clampCam(S.x+PW/2-innerWidth/2);
   if(!pan||!pan.moved)cam+=(camT-cam)*Math.min(1,dt*4);
@@ -813,7 +813,7 @@ function petTap(e){
 addEventListener('pointermove',e=>{
   if(!drag)return;
   if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.on=true;S.toBed=false;set('held',0);setView('front');pet.classList.add('drag');talk(['Ơ ơ bay nè!','Thả em xuống~','Wheee! 🎈'][Math.floor(Math.random()*3)],1500)}
-  if(drag.on){drag.cx=e.clientX;S.x=Math.max(B.x0-10,Math.min(B.x1+10,e.clientX+cam-PW/2));S.y=Math.max(10,Math.min(innerHeight-PH,e.clientY-18));follow=true}
+  if(drag.on){drag.cx=e.clientX;const nx=Math.max(B.x0-10,Math.min(B.x1+10,e.clientX+cam-PW/2));if(Math.abs(nx-S.x)>1.5){S.face=nx>S.x?1:-1;pose.setAttribute('class','run');setView('side');clearTimeout(drag.st);drag.st=setTimeout(()=>{if(drag&&drag.on&&!drag.edge){pose.setAttribute('class','held');setView('front')}},200)}S.x=nx;S.y=Math.max(10,Math.min(innerHeight-PH,e.clientY-18));follow=true}
 });
 addEventListener('pointerup',e=>{
   if(!drag)return;const d=drag;drag=null;pet.classList.remove('drag');
