@@ -556,11 +556,24 @@ async function gem(){if(GEM)return GEM;
   step('lấy mã App Check…');
   await within(C.getToken(ac),15000,'App Check');
   GEM={ai:I.getAI(app,{backend:new I.GoogleAIBackend()}),model:I.getGenerativeModel};return GEM}
+async function prices(q){   // tự tra giá từ các nguồn miễn phí (gói miễn phí không có tra Google)
+  const get=(u)=>within(fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),7000,u).catch(e=>{console.warn('giá',u,e);return null});
+  const want={vang:/vàng|vang|gold/i.test(q),btc:/bitcoin|btc|tiền ảo|coin/i.test(q)};
+  const [fx,au,bt]=await Promise.all([get('https://open.er-api.com/v6/latest/USD'),want.vang?get('https://api.gold-api.com/price/XAU'):null,want.btc?get('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,vnd'):null]);
+  const f=n=>Math.round(n).toLocaleString('vi-VN'),out=[],vnd=fx&&fx.rates&&fx.rates.VND;
+  if(vnd)out.push('Tỷ giá quốc tế: 1 USD ≈ '+f(vnd)+' đồng (giá ngân hàng VN có thể chênh một chút)');
+  if(au&&au.price){out.push('Vàng thế giới: '+au.price.toFixed(1)+' USD/ounce'+(vnd?', quy đổi ≈ '+(au.price/31.1035*37.5*vnd/1e6).toFixed(1)+' triệu đồng/lượng (vàng SJC trong nước thường cao hơn vài triệu)':''))}
+  if(bt&&bt.bitcoin)out.push('Bitcoin: '+f(bt.bitcoin.usd)+' USD'+(bt.bitcoin.vnd?' ≈ '+f(bt.bitcoin.vnd)+' đồng':''));
+  return out.join('\n')}
 async function gemAsk(sys,past,q,web){
   const day=new Date().toDateString(),u=ld('petAiUse',{});if(u.d!==day){u.d=day;u.n=0}
   if(u.n>=AI_DAY)throw {code:'rate_limited'};u.n++;sv('petAiUse',u);
   const {ai,model}=await gem();let last,errs=[];
-  const S1=[{googleSearch:{}}],tries=web?[['gemini-3.6-flash',S1],['gemini-3.5-flash-lite',S1],['gemini-3.5-flash-lite',null]]:[['gemini-3.5-flash-lite',null],['gemini-3.6-flash',null]];
+  if(web){step('tra giá…');const d=await prices(q);
+    sys+=d?'\nSố liệu vừa tra được (chỉ dùng số này, nói rõ là giá tham khảo):\n'+d:'\nEm không tra được giá lúc này: nói thật là không biết, đừng bịa số.';
+    sys+='\nEm không đọc được tin tức hay thời tiết lúc này; nếu chủ hỏi thì nói vui là chủ xem báo giúp em.';
+    if(DBG())errs.push('dữ liệu: '+(d?d.replace(/\n/g,'; '):'không tra được'))}
+  const tries=[['gemini-3.5-flash-lite',null],['gemini-3.6-flash',null]];
   for(const [name,tools] of tries){
     try{step('hỏi '+name+(tools?' (tra web)':'')+'…');
       const m=model(ai,{model:name,systemInstruction:sys,...(tools?{tools}:{}),generationConfig:{maxOutputTokens:200,temperature:.9}});
