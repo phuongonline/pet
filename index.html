@@ -70,6 +70,24 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .f{fill:var(--fur)}.a{fill:var(--acc)}.w{fill:var(--bel)}.p{fill:var(--pk)}.fs{stroke:var(--fur)}.ps{stroke:var(--pk)}
 #pet svg,.mini svg{overflow:visible}
 #chg{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#a0704a;font:700 13px/32px inherit;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6;touch-action:manipulation}
+#giftBtn{position:fixed;right:12px;top:calc(92px + env(safe-area-inset-top));height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#a0704a;font:700 13px/32px inherit;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6;touch-action:manipulation}
+#wear{position:absolute;inset:0;pointer-events:none}
+#wear span{position:absolute;left:50%;line-height:1;transform:translateX(-50%);transition:left .15s}
+#wear .w-hat{top:-15px;font-size:24px}#wear .w-eye{top:16px;font-size:19px}#wear .w-neck{top:35px;font-size:15px}#wear .w-body{top:40px;font-size:24px;opacity:.95}
+.v-back #wear .w-eye{display:none}
+#wear.R .w-hat{left:70%;top:-14px}#wear.R .w-eye{left:73%;top:17px;font-size:16px}#wear.R .w-neck{left:62%}#wear.R .w-body{left:44%;top:34px}
+#wear.L .w-hat{left:30%;top:-14px}#wear.L .w-eye{left:27%;top:17px;font-size:16px}#wear.L .w-neck{left:38%}#wear.L .w-body{left:56%;top:34px}
+#bed{--b1:#8ecff7;--b2:#6bb6e6;--b3:#b9e2fb;background:var(--b1);box-shadow:inset 0 -6px 0 var(--b2)}
+#bed:after{background:var(--b3)}
+#bed[data-e]:before{content:attr(data-e);position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:40px;z-index:-1}
+.gtabs{display:flex;gap:6px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
+.gtabs button{height:32px;padding:0 11px;border-radius:16px;border:2px solid #ecd9c6;background:#fff;color:#a0704a;font:700 13px inherit;font-family:inherit}
+.gtabs button.on{border-color:#e7a07a;background:#fff4ea;color:#5a3a22}
+.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:46vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;margin-bottom:12px;padding:2px}
+.gg button{background:#fff;border:2px solid #f0e0cf;border-radius:16px;padding:8px 2px;color:#5a3a22;font:700 12px/1.25 inherit;font-family:inherit;min-height:92px}
+.gg button b{display:block;font-size:30px;line-height:1.15;margin-bottom:3px}
+.gg button small{display:block;color:#c0703f;font-size:12px;margin-top:2px}
+.gg button.own small{color:#3f8a4f}.gg button.worn{border-color:#7cc08a;background:#f1fbf3}
 #gamesBtn{position:fixed;right:12px;top:calc(52px + env(safe-area-inset-top));height:32px;padding:0 12px;border-radius:16px;background:#fff;color:#a0704a;font-size:13px;font-weight:700;line-height:32px;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6}
 #pick{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;touch-action:pan-y;display:none;-webkit-overflow-scrolling:touch}
 #pick.on{display:block}
@@ -138,6 +156,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 <div id="bed" aria-hidden="true"></div>
 <div id="pet" class="v-front" role="img" aria-label="Thú cưng">
 <svg viewBox="0 0 100 90" aria-hidden="true"><g id="turn"><g class="flip" id="flip"><g id="pose" class="walk"></g></g></g></svg>
+<div id="wear"><span class="w-body"></span><span class="w-neck"></span><span class="w-eye"></span><span class="w-hat"></span></div>
 </div>
 <div id="say"></div>
 <div id="hint"></div>
@@ -146,6 +165,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 <div id="src"></div>
 <a id="gamesBtn" href="https://claude.ai/artifact/G8FrBtDJNzcENdoWweDqyM" target="_blank" rel="noopener">🎮 Chơi</a>
 <button id="chg" aria-label="Đổi thú cưng">🐾 Đổi bé</button>
+<button id="giftBtn" aria-label="Mua quà cho bé">🎁 Quà</button>
 <div id="pick"><div class="pk">
  <button id="pX" aria-label="Đóng" hidden>✕</button>
  <h2>Chọn bé để nuôi</h2>
@@ -395,7 +415,7 @@ addEventListener('pointerup',e=>{
 });
 addEventListener('pointercancel',()=>{if(drag){drag=null;pet.classList.remove('drag');set('idle',800)}});
 addEventListener('pointerdown',e=>{
-  if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy,#gamesBtn'))return;
+  if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy,#gamesBtn,#giftBtn'))return;
   if(document.activeElement===$('msg')){$('msg').blur();return}
   S.lastTouch=performance.now();$('hint').style.opacity=0;
   if(onPet(e)){drag={sx:e.clientX,sy:e.clientY,on:false};return}
@@ -486,7 +506,8 @@ function showQR(){
     const h=heoS();if(h){try{const t=today();h.feeds=h.feeds||{};h.feeds[t]=(h.feeds[t]||0)+cur.amt;h.log=h.log||[];h.log.push({d:t,a:cur.amt,ts:Date.now(),src:'cun'});localStorage.setItem('heo',JSON.stringify(h))}catch(e){}}
     closeSheet();set('happy',2200);navigator.vibrate?.([30,40,30]);
     for(let i=0;i<5;i++)setTimeout(()=>heart(S.x+10+Math.random()*(PW-20),S.y+10),i*150);
-    talk(cur.e+' Cảm ơn '+CALL()+'! Em cất vào heo đất rồi 🐷',2800)};
+    talk(cur.e+' Cảm ơn '+CALL()+'! Em cất vào heo đất rồi 🐷',2800);
+    if(cur.after){const f=cur.after;cur.after=null;setTimeout(f,600)}};
 }
 $('money').addEventListener('pointerdown',e=>{if(e.target.id==='money'){closeSheet();set('idle',1200);talk('Hic 🥺',1200)}});
 // ===== Xem quỹ & rút tiền =====
@@ -519,8 +540,55 @@ function withdraw(){
 }
 $('quy').onclick=fund;
 
+// ===== Cửa hàng quà =====
+const GIFTS={
+ an:{n:'🍖 Đồ ăn',items:[['xuong','🦴','Xương gặm',10000],['carot','🥕','Cà rốt',8000],['quy','🍪','Bánh quy',12000],['dua','🍉','Dưa hấu',15000],['kem','🍦','Kem ốc quế',15000],['pate','🥫','Pate',20000],['ga','🍗','Đùi gà rán',25000],['ca','🐟','Cá nướng',25000],['tra','🧋','Trà sữa',30000],['sushi','🍣','Sushi',40000],['bittet','🥩','Bít tết',45000],['banhkem','🎂','Bánh kem',50000]]},
+ choi:{n:'🎾 Đồ chơi',items:[['bongbay','🎈','Bóng bay',10000],['len','🧶','Cuộn len',15000],['yoyo','🪀','Yo-yo',15000],['tennis','🎾','Bóng tennis',25000],['diabay','🥏','Đĩa bay',30000],['bongda','⚽','Bóng đá',35000],['dieu','🪁','Con diều',35000],['gau','🧸','Gấu bông',40000],['xe','🚗','Xe đồ chơi',45000]]},
+ mac:{n:'👕 Đồ mặc',items:[['no','🎀','Nơ hồng',30000,'neck'],['chuong','🔔','Chuông vàng',25000,'neck'],['khan','🧣','Khăn len',35000,'neck'],['cavat','👔','Cà vạt',35000,'neck'],['vong','📿','Vòng cổ',45000,'neck'],['kinhcan','👓','Kính cận',30000,'eye'],['kinhram','🕶️','Kính râm',40000,'eye'],['luoitrai','🧢','Mũ lưỡi trai',35000,'hat'],['murom','👒','Mũ rơm',40000,'hat'],['aothuat','🎩','Mũ ảo thuật',45000,'hat'],['totnghiep','🎓','Mũ tốt nghiệp',50000,'hat'],['vuongmien','👑','Vương miện',99000,'hat'],['ao','👕','Áo thun',35000,'body'],['phao','🦺','Áo phao',40000,'body'],['vay','👗','Váy xinh',55000,'body'],['khoac','🧥','Áo khoác',60000,'body']]},
+ o:{n:'🛏️ Ổ nằm',items:[['oxanh','🔵','Ổ xanh',0,['#8ecff7','#6bb6e6','#b9e2fb']],['ohong','🩷','Ổ hồng',50000,['#f7a8c4','#e586a8','#fbd3e2']],['omay','☁️','Ổ mây',60000,['#f4f4f8','#d6d8e4','#ffffff']],['ohoa','🌸','Ổ hoa',70000,['#ffc9d9','#f29bb5','#fff0f5','🌸']],['osao','🌙','Ổ sao đêm',80000,['#3d4a8a','#2b3570','#5d6bb5','✨']],['leu','⛺','Lều cắm trại',90000,['#9bd17a','#79b35a','#c4e8ad','⛺']],['nhago','🏠','Nhà gỗ',120000,['#d9a877','#b88655','#f0cfa6','🏠']]]}};
+const GALL={};for(const c in GIFTS)for(const it of GIFTS[c].items)GALL[it[0]]={id:it[0],e:it[1],n:it[2],p:it[3],x:it[4],cat:c};
+const WEAR=document.getElementById('wear');
+let GS=Object.assign({own:['oxanh'],wear:{},bed:'oxanh'},ld('petGifts',{}));
+const saveG=()=>sv('petGifts',GS);
+function applyGifts(){
+  for(const sl of ['hat','eye','neck','body']){const el=document.querySelector('#wear .w-'+sl),g=GALL[GS.wear[sl]];el.textContent=g?g.e:''}
+  const b=GALL[GS.bed]||GALL.oxanh,c=b.x,bd=$('bed');
+  bd.style.setProperty('--b1',c[0]);bd.style.setProperty('--b2',c[1]);bd.style.setProperty('--b3',c[2]);
+  if(c[3])bd.dataset.e=c[3];else delete bd.dataset.e}
+function wearing(){return ['hat','eye','neck','body'].map(k=>GALL[GS.wear[k]]).filter(Boolean).map(g=>g.n.toLowerCase()).join(', ')}
+function useGift(g){
+  if(g.cat==='mac'){GS.wear[g.x]=g.id;saveG();applyGifts();set('happy',2000);setView('front');
+    talk(['Em mặc '+g.n.toLowerCase()+' có xinh không '+CALL()+'? 😍','Đẹp quá trời! Cảm ơn '+CALL()+' 💕','Em thành người mẫu rồi nè ✨'][Math.floor(Math.random()*3)],2600);return}
+  if(g.cat==='o'){GS.bed=g.id;saveG();applyGifts();const b=bedSpot();goTo(b.x,b.y,'run');S.toBed=true;talk('Nhà mới của em! Em vô thử liền 🥰',2400);return}
+  // đồ ăn / đồ chơi: thả gần cún, cún chạy tới
+  if(S.bone)S.bone.el.remove();
+  const x=Math.max(40,Math.min(innerWidth-40,S.x+PW/2+(Math.random()<.5?-1:1)*(90+Math.random()*80))),y=Math.max(140,Math.min(innerHeight-190,S.y+PH-10+(Math.random()-.5)*120));
+  const el=document.createElement('div');el.className='food';el.style.fontSize='30px';el.textContent=g.e;el.style.left=(x-15)+'px';el.style.top=(y-15)+'px';document.body.appendChild(el);
+  S.bone={el,x,y,g};S.toBed=false;goTo(x-(x>S.x+PW/2?PW-8:8),y-PH+10,'run');talk(g.cat==='an'?'Ui '+g.n.toLowerCase()+'! Em tới đây 🤤':'Đồ chơi mới! Em chơi liền 🤩',1600)}
+function eatLine(g){if(!g)return L().eat[Math.floor(Math.random()*2)];
+  return g.cat==='an'?[g.e+' Ngon quá '+CALL()+' ơi!','Măm măm '+g.e+' no căng bụng rồi 😋','Món '+g.n.toLowerCase()+' ngon nhất quả đất! 💕'][Math.floor(Math.random()*3)]
+   :[g.e+' Vui quá đi! Chủ chơi với em nha','Em mê '+g.n.toLowerCase()+' lắm luôn 🤩','Wheee! '+g.e+' Cảm ơn '+CALL()+' 💕'][Math.floor(Math.random()*3)]}
+let gTab='an';
+function giftShop(){
+  const c=GIFTS[gTab];
+  sheet(`<h3>🎁 Mua quà cho ${escH(PET.name)}</h3><p>Tiền mua quà sẽ vào quỹ tiết kiệm của ${CALL()} 🐷</p>
+  <div class="gtabs">${Object.keys(GIFTS).map(k=>`<button data-t="${k}" class="${k===gTab?'on':''}">${GIFTS[k].n}</button>`).join('')}</div>
+  <div class="gg">${c.items.map(([id,e,n,p,x])=>{const keep=gTab==='mac'||gTab==='o',own=keep&&GS.own.includes(id),worn=(gTab==='mac'&&GS.wear[x]===id)||(gTab==='o'&&GS.bed===id);
+    return `<button data-g="${id}" class="${own?'own':''} ${worn?'worn':''}"><b>${e}</b>${n}<small>${worn?(gTab==='o'?'Đang dùng':'Đang mặc · cởi'):own?'Đã có · dùng':vnd(p)}</small></button>`}).join('')}</div>
+  <div class="row2"><button class="no" id="mNo">Đóng</button></div>`);
+  $('sheet').querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;giftShop()});
+  $('sheet').querySelectorAll('.gg button').forEach(b=>b.onclick=()=>{const g=GALL[b.dataset.g];
+    if(g.cat==='mac'&&GS.wear[g.x]===g.id){delete GS.wear[g.x];saveG();applyGifts();giftShop();talk('Em cởi ra rồi nè 🐾',1500);return}
+    if((g.cat==='mac'||g.cat==='o')&&GS.own.includes(g.id)){closeSheet();useGift(g);return}
+    cur={e:g.e,t:'Quà: '+g.n,k:'qua '+ascii(g.n).toLowerCase(),amt:g.p,after:()=>{if((g.cat==='mac'||g.cat==='o')&&!GS.own.includes(g.id)){GS.own.push(g.id);saveG()}useGift(g)}};
+    S.beg=true;showQR()});
+  $('mNo').onclick=closeSheet;
+  set('idle',0,'tilt');setView('front');talk('Quà cho em hả '+CALL()+'? 😍',2500)}
+$('giftBtn').onclick=giftShop;
+applyGifts();
+
 // ===== Trò chuyện =====
-const SYS=()=>'Bạn là '+PET.name+', một chú '+PK.n.toLowerCase()+' nhỏ xíu màu '+(COLORS.find(c=>c[1]===PET.color)?.[0]||'').toLowerCase()+', đáng yêu, thỉnh thoảng kêu "'+PK.snd+'", sống trong điện thoại của chủ. Luôn trả lời bằng tiếng Việt, xưng "em", gọi người dùng là "chủ". '+
+const SYS=()=>(wearing()?'Hiện em đang mặc/đeo: '+wearing()+' (chủ mua tặng). ':'')+'Bạn là '+PET.name+', một chú '+PK.n.toLowerCase()+' nhỏ xíu màu '+(COLORS.find(c=>c[1]===PET.color)?.[0]||'').toLowerCase()+', đáng yêu, thỉnh thoảng kêu "'+PK.snd+'", sống trong điện thoại của chủ. Luôn trả lời bằng tiếng Việt, xưng "em", gọi người dùng là "chủ". '+
  'Trả lời CỰC NGẮN: 1–2 câu, tối đa khoảng 30 chữ, giọng ấm áp, dễ thương, có thể thêm 1 emoji. Không dùng markdown, không gạch đầu dòng, không ghi nguồn hay link trong câu trả lời. '+
  'Khi chủ buồn hay mệt: an ủi nhẹ nhàng, ngắn gọn, không giảng giải. Nếu chủ nhắc tới ý định tự làm hại bản thân: dịu dàng khuyên chủ gọi ngay cho người thân hoặc đường dây hỗ trợ tâm lý 1900 1267. '+
  'Nếu chủ nhắc tới cờ bạc, cá cược, game máy bay ăn tiền: khích lệ chủ tránh xa, nhắc rằng heo đất đang chờ được ăn, không bao giờ cổ vũ chơi. '+
@@ -623,7 +691,7 @@ function frame(now){
     if(Math.abs(dx)>2)S.face=dx>0?1:-1;
     if(d>3)setView(Math.abs(dy)>Math.abs(dx)*1.1?(dy>0?'front':'back'):'side');
     if(d<3){
-      if(S.bone&&Math.hypot(S.bone.x-(S.x+PW/2),S.bone.y-(S.y+PH-10))<70){S.bone.el.remove();S.bone=null;set('happy',1500);talk(L().eat[Math.floor(Math.random()*2)]);heart(S.x+PW/2,S.y)}
+      if(S.bone&&Math.hypot(S.bone.x-(S.x+PW/2),S.bone.y-(S.y+PH-10))<70){const g=S.bone.g;S.bone.el.remove();S.bone=null;set('happy',g?2400:1500);talk(eatLine(g),g?2600:1400);heart(S.x+PW/2,S.y);if(g)setTimeout(()=>heart(S.x+PW/2+10,S.y-6),250)}
       else if(S.toBed){S.toBed=false;S.face=-1;set('sleep',rnd(8000,16000))}
       else wander()}
     else{const k=Math.min(1,sp*dt/d);S.x+=dx*k;S.y+=dy*k}}
@@ -631,6 +699,7 @@ function frame(now){
   else if(now>S.until){if(S.mode==='sleep'){set('idle',1200);talk('🥱',900)}else wander()}
   pet.style.transform=`translate(${S.x}px,${S.y}px)`;
   flip.style.transform=view==='side'&&S.face<0?'scaleX(-1)':'none';
+  WEAR.className=view==='side'?(S.face<0?'L':'R'):'';
   pet.style.zIndex=S.mode==='sleep'?1:3;
   {const w=say.offsetWidth/2+8;say.style.left=Math.max(w,Math.min(innerWidth-w,S.x+PW/2))+'px'}say.style.top=(S.y-4)+'px';
   if(now>sayT)say.style.opacity=0;
