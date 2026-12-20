@@ -70,6 +70,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .f{fill:var(--fur)}.a{fill:var(--acc)}.w{fill:var(--bel)}.p{fill:var(--pk)}.fs{stroke:var(--fur)}.ps{stroke:var(--pk)}
 #pet svg,.mini svg{overflow:visible}
 #chg{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));height:32px;padding:0 12px;border:0;border-radius:16px;background:#fff;color:#a0704a;font:700 13px/32px inherit;font-family:inherit;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6;touch-action:manipulation}
+#gamesBtn{position:fixed;right:12px;top:calc(52px + env(safe-area-inset-top));height:32px;padding:0 12px;border-radius:16px;background:#fff;color:#a0704a;font-size:13px;font-weight:700;line-height:32px;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6}
 #pick{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;touch-action:pan-y;display:none;-webkit-overflow-scrolling:touch}
 #pick.on{display:block}
 .pk{max-width:460px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
@@ -143,6 +144,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 <button id="quy" aria-label="Xem quỹ và rút tiền">🐷 Quỹ: 0đ</button>
 <div id="money"><div id="sheet"></div></div>
 <div id="src"></div>
+<a id="gamesBtn" href="https://claude.ai/artifact/G8FrBtDJNzcENdoWweDqyM" target="_blank" rel="noopener">🎮 Chơi</a>
 <button id="chg" aria-label="Đổi thú cưng">🐾 Đổi bé</button>
 <div id="pick"><div class="pk">
  <button id="pX" aria-label="Đóng" hidden>✕</button>
@@ -393,7 +395,7 @@ addEventListener('pointerup',e=>{
 });
 addEventListener('pointercancel',()=>{if(drag){drag=null;pet.classList.remove('drag');set('idle',800)}});
 addEventListener('pointerdown',e=>{
-  if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy'))return;
+  if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy,#gamesBtn'))return;
   if(document.activeElement===$('msg')){$('msg').blur();return}
   S.lastTouch=performance.now();$('hint').style.opacity=0;
   if(onPet(e)){drag={sx:e.clientX,sy:e.clientY,on:false};return}
@@ -675,6 +677,7 @@ $('pRes').onclick=async()=>{const c=$('pCode').value.trim().toUpperCase().replac
     else if(o&&o.st==='pending'){PEND[o.kind]=c;sv('petPend',PEND);poll();drawPick();m.textContent='Đơn này đang chờ shop xác nhận'}
     else m.textContent='Không tìm thấy mã này, hoặc chưa được xác nhận'}catch(e){m.textContent='Lỗi mạng, thử lại nha'}};
 $('chg').onclick=openPick;
+if(SHOP)$('gamesBtn').href='games.html',$('gamesBtn').removeAttribute('target');
 applyPet();
 if(!PET.saved||!owns(PET.kind))openPick();
 // mở thẳng mã QR khi bấm "Cho em" từ widget: #xin-<số thứ tự lý do>

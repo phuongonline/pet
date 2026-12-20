@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sân chơi Cún Bông</title>
+<meta name="claude:search" content="Sân chơi gồm 5 trò phản xạ với chú cún hoạt hình: bắt xương rơi, đập mèo trộm đồ ăn, thi bấm nhanh khi đèn xanh, chạm bóng đúng vòng sáng và cún chạy vượt chướng ngại vật. Chạm một ngón tay để chơi, có kỷ lục từng trò. Giống các trò mini game phản xạ trên điện thoại.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sân chơi">
+<meta name="theme-color" content="#fdf3e4">
+<link rel="apple-touch-icon" href="cun-180.png">
+<style>
+:root{color-scheme:light;--bg:#fdf3e4;--ink:#5a3a22;--soft:#9a7356;--acc:#e7a07a;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:600 15px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition:none!important}}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<style>
+#menu{position:fixed;inset:0;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));touch-action:pan-y}
+#menu .in{max-width:520px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hero img{width:86px;height:86px}
+.hero h1{margin:0;font-size:26px;line-height:1.1}.hero p{margin:4px 0 0;color:var(--soft);font-size:14px}
+.cards{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid #f0e0cf;border-radius:20px;padding:14px;min-height:84px}
+.card:active{transform:scale(.98)}
+.card .em{font-size:34px;width:52px;height:52px;display:grid;place-items:center;background:#fff4ea;border-radius:16px;flex:none}
+.card b{display:block;font-size:17px}.card span{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.card i{font-style:normal;margin-left:auto;font-size:12px;color:#c0703f;font-weight:800;text-align:right;flex:none}
+</style>
+<div id="menu"><div class="in">
+ <div class="hero"><img id="heroImg" alt=""><div><h1 id="title">Sân chơi của Cún Bông</h1><p>Chọn một trò để chơi cùng bé nha</p></div></div>
+ <div class="cards" id="cards"></div>
+</div></div>
+
+<style>
+#play{position:fixed;inset:0;display:none;flex-direction:column}
+#play.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.bar button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.bar .nm{font-size:17px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sc{background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;text-align:right;line-height:1.1}
+.bar .sc small{display:block;font-size:11px;color:var(--soft);font-weight:700}
+#cv{flex:1;width:100%;display:block;touch-action:none}
+#over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(60,35,20,.4);padding:20px}
+#over.on{display:flex}
+.box{background:#fffaf4;border-radius:24px;padding:22px 18px;width:100%;max-width:360px;text-align:center}
+.box img{width:96px;height:96px}
+.box h2{margin:4px 0;font-size:22px}
+.box .big{font-size:40px;font-weight:900;margin:2px 0}
+.box p{margin:4px 0 14px;color:var(--soft)}
+.row{display:flex;gap:10px}.row button{flex:1;height:48px;border-radius:24px;font-weight:800;font-size:16px}
+.yes{background:var(--acc);color:#fff}.no{background:#f1e4d6;color:#8a6448}
+</style>
+<div id="play">
+ <div class="bar"><button id="back" aria-label="Về danh sách trò chơi">←</button><div class="nm" id="gname"></div><button id="sndMu"></button><button id="sndFx"></button><div class="sc"><span id="score">0</span><small id="best">Kỷ lục 0</small></div></div>
+ <canvas id="cv"></canvas>
+</div>
+<div id="over"><div class="box"><img id="overImg" alt=""><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oLine"></p><div class="row"><button class="no" id="oMenu">Trò khác</button><button class="yes" id="oAgain">Chơi lại</button></div></div></div>
+
+<script>
+// ===== Bộ vẽ thú cưng =====
+const O='#5a3a22',E='#2b1a12',ST=`stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`,HORN='#f6e7c6';
+const KINDS={
+ dog:{n:'Chó',name:'Cún Bông',snd:'Gâu gâu',food:'🦴',c:'#ffffff',ear:'flop',sn:'dog',tail:'dog',legs:4,collar:1,tuft:1},
+ cat:{n:'Mèo',name:'Mèo Mướp',snd:'Meo meo',food:'🐟',c:'#fbe6c2',ear:'point',sn:'cat',tail:'long',legs:4,collar:1},
+ rabbit:{n:'Thỏ',name:'Thỏ Bông',snd:'Púc púc',food:'🥕',c:'#ffffff',ear:'long',sn:'cat',tail:'pom',legs:4},
+ fish:{n:'Cá',name:'Cá Vàng',snd:'Blub blub',food:'🦐',c:'#ffb347',body:'fish'},
+ bird:{n:'Chim',name:'Chim Sẻ',snd:'Chíp chíp',food:'🌾',c:'#a9d6ff',ear:'none',sn:'beak',tail:'feather',legs:2,wing:1,tuft:1},
+ snake:{n:'Rắn',name:'Rắn Xanh',snd:'Xì xì',food:'🥚',c:'#a6e3a0',body:'snake'},
+ mouse:{n:'Chuột',name:'Chuột Tí',snd:'Chít chít',food:'🧀',c:'#c3c3cb',ear:'big',sn:'cat',tail:'thin',legs:4},
+ ox:{n:'Trâu',name:'Trâu Sửu',snd:'Ụm bò',food:'🌿',c:'#9a8a80',ear:'small',sn:'muz',tail:'tuft',legs:4,horn:'ox'},
+ tiger:{n:'Hổ',name:'Hổ Dần',snd:'Gừ gừ',food:'🍖',c:'#f7a65e',ear:'round',sn:'cat',tail:'long',legs:4,stripes:1},
+ dragon:{n:'Rồng',name:'Rồng Thìn',snd:'Grào',food:'🍑',c:'#a6e3a0',ear:'small',sn:'muz',tail:'long',legs:4,horn:'dragon',spikes:1,whisk:1},
+ horse:{n:'Ngựa',name:'Ngựa Ngọ',snd:'Hí hí',food:'🥕',c:'#c98f5e',ear:'point',sn:'muz',tail:'horse',legs:4,mane:1},
+ goat:{n:'Dê',name:'Dê Mùi',snd:'Be be',food:'🌿',c:'#f6f1e8',ear:'small',sn:'muz',tail:'pom',legs:4,horn:'goat',beard:1},
+ monkey:{n:'Khỉ',name:'Khỉ Thân',snd:'Éc éc',food:'🍌',c:'#b98057',ear:'round',sn:'monkey',tail:'long',legs:4},
+ rooster:{n:'Gà',name:'Gà Dậu',snd:'Ò ó o',food:'🌽',c:'#ffffff',ear:'none',sn:'beak',tail:'feather',legs:2,wing:1,comb:1},
+ pig:{n:'Heo',name:'Heo Hợi',snd:'Ụt ịt',food:'🍎',c:'#ffc2d4',ear:'small',sn:'pig',tail:'curl',legs:4},
+};
+const PETS=['dog','cat','rabbit','fish','bird','snake'];
+const ZODIAC=[['Tý','mouse'],['Sửu','ox'],['Dần','tiger'],['Mão','cat'],['Thìn','dragon'],['Tỵ','snake'],['Ngọ','horse'],['Mùi','goat'],['Thân','monkey'],['Dậu','rooster'],['Tuất','dog'],['Hợi','pig']];
+const COLORS=[['Trắng','#ffffff'],['Kem','#fbe6c2'],['Vàng','#ffd66b'],['Cam','#f7a65e'],['Nâu','#b98057'],['Xám','#c3c3cb'],['Đen','#57525c'],['Hồng','#ffc2d4'],['Xanh dương','#a9d6ff'],['Xanh lá','#a6e3a0'],['Tím','#d4bcff']];
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function petVars(c){return `--fur:${c};--acc:${mix(c,'#c98a64',.32)};--bel:${mix(c,'#fff8ee',.6)};--pk:${mix(c,'#ff9fb8',.45)}`}
+const EYE=(x,y,r=1)=>`<g class="eye blink"><ellipse cx="${x}" cy="${y}" rx="${4*r}" ry="${5*r}" fill="${E}"/><circle cx="${x+1.4*r}" cy="${y-2*r}" r="${1.6*r}" fill="#fff"/></g>`;
+const SHUT=(x,y)=>`<path d="M${x-4.5} ${y+1} q4.5 -4.5 9 0"/>`;
+const eyes2=y=>`<g class="open">${EYE(41,y)}${EYE(59,y)}</g><g class="closed" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round">${SHUT(41,y)}${SHUT(59,y)}</g>`;
+const tube=(d,w,cls='fs')=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w+4.4}" stroke-linecap="round"/><path d="${d}" fill="none" class="${cls}" stroke-width="${w}" stroke-linecap="round"/>`;
+const CHEEK=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="2.6" fill="#ff8aa5" opacity=".7"/>`;
+
+// ---- nhìn ngang (mặt quay phải) ----
+function sideTail(P){switch(P.tail){
+ case 'dog':return `<path class="tail f" d="M20 52 q-12 -6 -9 -20 q5 2 6 10 q1 6 6 8z" ${ST}/>`;
+ case 'long':return `<g class="tail">${tube('M22 54 q-14 -2 -12 -20 q1 -6 6 -6',3.6)}</g>`;
+ case 'thin':return `<g class="tail">${tube('M22 58 q-12 4 -14 -8 q-1 -8 6 -8',1.6,'ps')}</g>`;
+ case 'pom':return `<circle class="tail w" cx="19" cy="50" r="7" ${ST}/>`;
+ case 'curl':return `<path class="tail" d="M20 54 q-8 2 -8 -4 q0 -5 5 -3 q3 2 -1 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+ case 'tuft':return `<g class="tail"><path d="M21 52 q-8 4 -9 16" stroke="${O}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M12 64 q-4 6 0 9 q4 -2 3 -9z" class="a" ${ST}/></g>`;
+ case 'horse':return `<path class="tail a" d="M22 48 q-14 0 -14 24 q5 -4 8 -2 q1 -12 8 -14z" ${ST}/>`;
+ case 'feather':return `<g class="tail"><path d="M30 52 q-18 -12 -14 -28 q8 6 18 22z" class="a" ${ST}/><path d="M30 55 q-22 -4 -22 -18 q10 0 24 12z" class="f" ${ST}/></g>`;
+ default:return ''}}
+function sideLegs(P){
+ if(P.legs===2)return `<g class="legs" stroke="#e08a1e" stroke-width="2.6" fill="none" stroke-linecap="round"><path class="leg la" d="M44 70 v10 h5"/><path class="leg lb" d="M53 70 v10 h5"/></g>`;
+ return `<g class="legs f" ${ST}><rect class="leg la" x="24" y="60" width="9" height="18" rx="4.5"/><rect class="leg lb" x="34" y="61" width="9" height="17" rx="4.5"/><rect class="leg lb" x="52" y="61" width="9" height="17" rx="4.5"/><rect class="leg la" x="62" y="60" width="9" height="18" rx="4.5"/></g>`}
+function sideEarsBack(P){switch(P.ear){
+ case 'point':return `<path d="M54 20 L56 1 L71 13z" class="f" ${ST}/><path d="M57 15 L58 6 L65 12z" class="a"/>`;
+ case 'long':return `<path class="ear f" d="M60 16 q-8 -26 0 -30 q8 2 6 30z" ${ST}/><path d="M61 10 q-4 -16 0 -20 q3 2 2 20z" class="p"/>`;
+ case 'round':return `<circle cx="56" cy="14" r="8" class="f" ${ST}/><circle cx="56" cy="14" r="4.5" class="a"/>`;
+ case 'big':return `<circle cx="55" cy="13" r="12" class="f" ${ST}/><circle cx="55" cy="13" r="7.5" class="p"/>`;
+ case 'small':return `<path class="ear a" d="M52 22 q-10 -8 -15 -4 q4 9 15 10z" ${ST}/>`;
+ default:return ''}}
+function sideHorn(P){switch(P.horn){
+ case 'ox':return `<path d="M62 14 q0 -12 10 -14 q-4 5 -3 14z" fill="${HORN}" ${ST}/>`;
+ case 'goat':return `<path d="M62 14 q-6 -14 -18 -8 q9 1 11 12z" fill="${HORN}" ${ST}/>`;
+ case 'dragon':return `<path d="M60 14 q-2 -12 -10 -16 l4 9 l-6 -2 q6 6 6 12z" fill="${HORN}" ${ST}/><path d="M68 12 q2 -10 -2 -16 l6 7 l2 -6 q2 9 -1 15z" fill="${HORN}" ${ST}/>`;
+ default:return ''}}
+function sideSnout(P){switch(P.sn){
+ case 'dog':return `<ellipse cx="84" cy="42" rx="12" ry="9" class="w"/><ellipse cx="94" cy="39" rx="4.2" ry="3.4" fill="${E}"/><circle cx="92.6" cy="37.8" r="1.1" fill="#fff"/><path d="M86 47 q3 3 6 0" fill="none" stroke="${E}" stroke-width="1.8" stroke-linecap="round"/>`;
+ case 'cat':return `<path d="M88 37.5 l4.5 -1 l-2 4z" fill="#ff7c98" stroke="${E}" stroke-width="1" stroke-linejoin="round"/><path d="M84 43.5 q2.5 2.2 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/><g stroke="${O}" stroke-width="1.1" stroke-linecap="round"><path d="M84 40 l14 -3"/><path d="M84 42 l14 2"/></g>`;
+ case 'pig':return `<ellipse cx="90" cy="38" rx="5" ry="7.5" class="p" ${ST}/><ellipse cx="91.5" cy="36.5" rx="1.2" ry="2" fill="${E}"/><path d="M83 47 q3 2.5 6 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'muz':return `<ellipse cx="84" cy="43" rx="12" ry="10" class="a" ${ST}/><ellipse cx="91.5" cy="40" rx="1.7" ry="1.3" fill="${E}"/><path d="M83 49 q3 2 6 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`+(P.whisk?`<g fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"><path d="M92 46 q9 2 7 12"/><path d="M90 48 q5 5 1 12"/></g>`:'');
+ case 'beak':return `<path d="M88 31 L101 36 L88 41z" fill="#ffb03b" ${ST}/>`+(P.comb?`<path d="M86 41 q3 8 -2 10 q-3 -4 0 -10z" fill="#e8414f" ${ST}/>`:'');
+ case 'monkey':return `<ellipse cx="79" cy="38" rx="12.5" ry="13" class="w"/><circle cx="88" cy="38" r="1.1" fill="${E}"/><path d="M82 45 q3.5 3 7 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ default:return ''}}
+function sideHead(P){
+ let h='<g class="head">';
+ if(P.collar)h+=`<path d="M58 52 q10 6 18 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/><circle cx="67" cy="58" r="3" fill="#ffc83d" stroke="${O}" stroke-width="1.2"/>`;
+ h+=sideHorn(P)+sideEarsBack(P);
+ if(P.mane)h+=`<path d="M64 10 q-16 2 -20 14 q4 1 3 6 q4 0 3 6 q4 1 3 7 l12 -6z" class="a" ${ST}/>`;
+ if(P.comb)h+=`<path d="M59 14 q-1 -9 5 -7 q1 -7 7 -3 q4 -5 7 2 q2 5 -4 8z" fill="#e8414f" ${ST}/>`;
+ h+=`<circle cx="68" cy="34" r="23" class="f" ${ST}/>`;
+ if(P.stripes)h+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M62 12 q1 5 -2 8"/><path d="M70 11 q1 5 -1 8"/><path d="M48 32 q5 1 7 4"/></g>`;
+ h+=sideSnout(P);
+ if(P.beard)h+=`<path d="M80 52 l3 9 l3 -8z" class="w" ${ST}/>`;
+ h+=CHEEK(P.sn==='beak'?80:78,45);
+ h+=`<g class="open">${EYE(78,32)}</g><path class="closed" d="M73.5 33 q4.5 -4.5 9 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>`;
+ if(P.ear==='flop')h+=`<path class="ear a" d="M55 18 q-12 2 -10 22 q2 9 9 6 q6 -8 5 -26z" ${ST}/>`;
+ if(P.ear==='small'&&P.sn==='pig')h+=`<path d="M58 14 l-4 -10 l12 6z" class="a" ${ST}/>`;
+ if(P.tuft&&P.legs===2)h+=`<path d="M64 12 q1 -9 8 -8 q-5 2 -4 8" class="f" ${ST}/>`;
+ else if(P.tuft)h+=`<path d="M64 12 q3 -6 7 -2" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+ return h+'</g>'}
+function sideView(P){
+ if(P.body==='fish')return `<g class="side"><g class="bod"><path class="tail a" d="M30 50 L10 34 Q15 50 10 66 Z" ${ST}/><path d="M44 33 q12 -16 26 -2z" class="a" ${ST}/><ellipse cx="55" cy="50" rx="30" ry="20" class="f" ${ST}/><ellipse cx="58" cy="60" rx="18" ry="7" class="w"/><g class="head"><path d="M66 32 q4 18 0 36" fill="none" stroke="${O}" stroke-width="1.6" opacity=".5"/><g class="open">${EYE(73,44)}</g><path class="closed" d="M68.5 45 q4.5 -4.5 9 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>${CHEEK(74,54)}<path d="M84 52 q-3 2.5 -6 0" fill="none" stroke="${E}" stroke-width="1.8" stroke-linecap="round"/><path class="ear a" d="M54 54 q-10 4 -6 14 q8 -4 6 -14z" ${ST}/></g></g></g>`;
+ if(P.body==='snake')return `<g class="side"><g class="bod">${tube('M10 76 q10 -12 20 0 t20 0 t18 -6 q6 -6 8 -14',11)}<g class="a"><circle cx="20" cy="70" r="2"/><circle cx="40" cy="78" r="2"/><circle cx="58" cy="72" r="2"/></g><g class="head"><ellipse cx="78" cy="46" rx="16" ry="12" class="f" ${ST}/><g class="open">${EYE(82,41,.85)}</g><path class="closed" d="M78 42 q4 -4 8 0" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round"/>${CHEEK(83,51)}<circle cx="91.5" cy="45" r="1.1" fill="${E}"/><path d="M93 51 l6 1 l3 -2 m-3 2 l3 2" fill="none" stroke="#e8414f" stroke-width="1.6" stroke-linecap="round"/></g></g></g>`;
+ let s='<g class="side"><g class="bod">'+sideTail(P)+sideLegs(P);
+ if(P.spikes)s+=`<path d="M22 48 l4 -9 l4 6 l5 -9 l4 7 l5 -9 l4 8 l4 -6 l3 10z" class="a" ${ST}/>`;
+ s+=P.legs===2?`<ellipse cx="48" cy="58" rx="22" ry="16" class="f" ${ST}/><ellipse cx="52" cy="64" rx="12" ry="7" class="w"/><ellipse cx="42" cy="56" rx="13" ry="8.5" class="a" ${ST} transform="rotate(-14 42 56)"/>`
+  :`<ellipse cx="45" cy="58" rx="26" ry="17" class="f" ${ST}/><ellipse cx="48" cy="64" rx="14" ry="8" class="w"/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M30 44 q3 5 1 10"/><path d="M40 41 q3 5 1 10"/><path d="M50 42 q3 5 1 9"/></g>`;
+ return s+sideHead(P)+'</g></g>'}
+
+// ---- nhìn thẳng / sau lưng ----
+function frontEars(P){switch(P.ear){
+ case 'flop':return `<path class="ear a" d="M31 16 q-12 2 -9 22 q2 9 9 5 q5 -9 4 -26z" ${ST}/><path class="ear er a" d="M69 16 q12 2 9 22 q-2 9 -9 5 q-5 -9 -4 -26z" ${ST}/>`;
+ case 'point':return `<g class="ear"><path d="M32 22 L29 1 L46 11z" class="f" ${ST}/><path d="M34 16 L32 7 L41 12z" class="a"/></g><g class="ear er"><path d="M68 22 L71 1 L54 11z" class="f" ${ST}/><path d="M66 16 L68 7 L59 12z" class="a"/></g>`;
+ case 'long':return `<g class="ear"><path d="M42 14 q-10 -26 -2 -30 q8 4 8 30z" class="f" ${ST}/><path d="M42 8 q-5 -14 -1 -19 q4 4 4 19z" class="p"/></g><g class="ear er"><path d="M58 14 q10 -26 2 -30 q-8 4 -8 30z" class="f" ${ST}/><path d="M58 8 q5 -14 1 -19 q-4 4 -4 19z" class="p"/></g>`;
+ case 'round':return `<g class="ear"><circle cx="31" cy="15" r="8" class="f" ${ST}/><circle cx="31" cy="15" r="4.5" class="a"/></g><g class="ear er"><circle cx="69" cy="15" r="8" class="f" ${ST}/><circle cx="69" cy="15" r="4.5" class="a"/></g>`;
+ case 'big':return `<g class="ear"><circle cx="29" cy="14" r="12" class="f" ${ST}/><circle cx="29" cy="14" r="7.5" class="p"/></g><g class="ear er"><circle cx="71" cy="14" r="12" class="f" ${ST}/><circle cx="71" cy="14" r="7.5" class="p"/></g>`;
+ case 'small':return P.sn==='pig'?`<path class="ear a" d="M33 18 l-6 -12 l14 6z" ${ST}/><path class="ear er a" d="M67 18 l6 -12 l-14 6z" ${ST}/>`
+  :`<path class="ear a" d="M31 24 q-12 -6 -16 0 q6 7 16 5z" ${ST}/><path class="ear er a" d="M69 24 q12 -6 16 0 q-6 7 -16 5z" ${ST}/>`;
+ default:return ''}}
+function frontHorn(P){switch(P.horn){
+ case 'ox':return `<path d="M36 16 q-10 -4 -10 -14 q5 5 13 8z" fill="${HORN}" ${ST}/><path d="M64 16 q10 -4 10 -14 q-5 5 -13 8z" fill="${HORN}" ${ST}/>`;
+ case 'goat':return `<path d="M40 12 q-10 -10 -18 -2 q8 -2 13 8z" fill="${HORN}" ${ST}/><path d="M60 12 q10 -10 18 -2 q-8 -2 -13 8z" fill="${HORN}" ${ST}/>`;
+ case 'dragon':return `<path d="M40 12 q-4 -10 -12 -14 l5 8 l-7 -1 q8 4 9 10z" fill="${HORN}" ${ST}/><path d="M60 12 q4 -10 12 -14 l-5 8 l7 -1 q-8 4 -9 10z" fill="${HORN}" ${ST}/>`;
+ default:return ''}}
+function frontSnout(P){switch(P.sn){
+ case 'dog':return `<ellipse cx="50" cy="42" rx="11" ry="8" class="w"/><ellipse cx="50" cy="38.5" rx="4.4" ry="3.3" fill="${E}"/><circle cx="48.8" cy="37.6" r="1.1" fill="#fff"/><path d="M45 44 q2.5 2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'cat':return `<path d="M47.5 38 h5 l-2.5 3z" fill="#ff7c98" stroke="${E}" stroke-width="1" stroke-linejoin="round"/><path d="M45 42 q2.5 2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/><g stroke="${O}" stroke-width="1.1" stroke-linecap="round"><path d="M28 37 l12 3"/><path d="M28 43 l12 -1"/><path d="M72 37 l-12 3"/><path d="M72 43 l-12 -1"/></g>`;
+ case 'pig':return `<ellipse cx="50" cy="40" rx="9" ry="6.5" class="p" ${ST}/><ellipse cx="47" cy="40" rx="1.4" ry="2.2" fill="${E}"/><ellipse cx="53" cy="40" rx="1.4" ry="2.2" fill="${E}"/><path d="M46 48.5 q4 3 8 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ case 'muz':return `<ellipse cx="50" cy="43" rx="13" ry="9" class="a" ${ST}/><circle cx="45.5" cy="41.5" r="1.6" fill="${E}"/><circle cx="54.5" cy="41.5" r="1.6" fill="${E}"/><path d="M46 47 q4 2.5 8 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`+(P.whisk?`<g fill="none" stroke="${O}" stroke-width="1.4" stroke-linecap="round"><path d="M38 44 q-10 2 -10 12"/><path d="M62 44 q10 2 10 12"/></g>`:'');
+ case 'beak':return `<path d="M45 37 L55 37 L50 45z" fill="#ffb03b" ${ST}/>`+(P.comb?`<path d="M48 45 q2 7 4 0" fill="#e8414f" ${ST}/>`:'');
+ case 'monkey':return `<circle cx="48.5" cy="39.5" r="1.1" fill="${E}"/><circle cx="51.5" cy="39.5" r="1.1" fill="${E}"/><path d="M45 44 q5 4 10 0" fill="none" stroke="${E}" stroke-width="1.7" stroke-linecap="round"/>`;
+ default:return ''}}
+function frontTail(P,back){
+ if(back)switch(P.tail){
+  case 'dog':return `<path class="tail tb f" d="M47 76 q-7 -12 1 -24 q5 4 3 11 q-2 7 1 13z" ${ST}/>`;
+  case 'long':return `<g class="tail tb">${tube('M50 74 q-8 -10 -2 -24 q3 -5 7 -3',3.6)}</g>`;
+  case 'thin':return `<g class="tail tb">${tube('M50 76 q-10 -6 -4 -20 q3 -5 7 -2',1.6,'ps')}</g>`;
+  case 'pom':return `<circle class="tail tb w" cx="50" cy="68" r="7" ${ST}/>`;
+  case 'curl':return `<path class="tail tb" d="M50 72 q-6 -2 -4 -8 q4 -4 7 0 q1 4 -3 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  case 'tuft':return `<g class="tail tb"><path d="M50 70 q-4 6 -2 12" stroke="${O}" stroke-width="2.4" fill="none"/><path d="M48 80 q-3 5 1 7 q3 -2 1 -7z" class="a" ${ST}/></g>`;
+  case 'horse':return `<path class="tail tb a" d="M46 66 q-8 12 -2 22 q6 -2 10 -6 q-2 -8 0 -16z" ${ST}/>`;
+  default:return ''}
+ switch(P.tail){
+  case 'dog':return `<path class="tail f" d="M64 58 q12 -8 10 -22 q-5 3 -6 10 q-2 7 -8 8z" ${ST}/>`;
+  case 'long':return `<g class="tail">${tube('M64 66 q14 -2 12 -18 q-1 -5 -6 -5',3.6)}</g>`;
+  case 'thin':return `<g class="tail">${tube('M64 70 q14 0 12 -16 q-1 -5 -6 -4',1.6,'ps')}</g>`;
+  case 'curl':return `<path class="tail" d="M66 66 q8 0 7 -6 q-1 -4 -5 -2 q-2 2 1 4" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+  case 'tuft':return `<g class="tail"><path d="M66 64 q8 2 9 12" stroke="${O}" stroke-width="2.4" fill="none"/><path d="M75 74 q-2 6 2 8 q3 -3 -2 -8z" class="a" ${ST}/></g>`;
+  case 'horse':return `<path class="tail a" d="M64 56 q14 2 14 24 q-5 -3 -8 -1 q0 -12 -8 -15z" ${ST}/>`;
+  default:return ''}}
+function fbView(P,back){
+ const cls=back?'back':'front',y=back?30:32;
+ if(P.body==='fish'){
+  let s=`<g class="${cls}"><g class="bod"><path d="M44 30 q6 -14 12 0z" class="a" ${ST}/><path class="ear a" d="M32 52 q-12 -2 -12 10 q8 0 12 -6z" ${ST}/><path class="ear er a" d="M68 52 q12 -2 12 10 q-8 0 -12 -6z" ${ST}/>`;
+  if(back)return s+`<path class="tail tb a" d="M50 64 l-10 16 h20z" ${ST}/><ellipse cx="50" cy="48" rx="20" ry="22" class="f" ${ST}/></g></g>`;
+  return s+`<ellipse cx="50" cy="48" rx="20" ry="22" class="f" ${ST}/><ellipse cx="50" cy="60" rx="11" ry="7" class="w"/><g class="fhead">${eyes2(42)}${CHEEK(37,52)}${CHEEK(63,52)}<ellipse cx="50" cy="55" rx="3" ry="2.6" fill="none" stroke="${E}" stroke-width="1.8"/></g></g></g>`}
+ if(P.body==='snake'){
+  let s=`<g class="${cls}"><g class="bod">${tube('M30 76 q20 8 40 0',10)}${tube('M33 68 q17 7 34 0',9)}${tube('M38 60 q12 5 24 0',8)}${tube('M50 60 v-10',8)}`;
+  if(back)return s+`<g class="fhead"><ellipse cx="50" cy="38" rx="15" ry="13" class="f" ${ST}/><g class="a"><circle cx="45" cy="34" r="2"/><circle cx="55" cy="34" r="2"/><circle cx="50" cy="42" r="2"/></g></g></g></g>`;
+  return s+`<g class="fhead"><ellipse cx="50" cy="38" rx="15" ry="13" class="f" ${ST}/><g class="open">${EYE(44,36,.85)}${EYE(56,36,.85)}</g><g class="closed" fill="none" stroke="${E}" stroke-width="2.2" stroke-linecap="round">${SHUT(44,36)}${SHUT(56,36)}</g>${CHEEK(39,43)}${CHEEK(61,43)}<path d="M50 50 v5 l-2 3 m2 -3 l2 3" fill="none" stroke="#e8414f" stroke-width="1.6" stroke-linecap="round"/></g></g></g>`}
+ let s=`<g class="${cls}"><g class="bod">`;
+ if(P.legs===2&&P.tail==='feather')s+=`<g class="tail tb"><path d="M50 60 q-22 -6 -24 -22 q12 2 24 18z" class="a" ${ST}/><path d="M50 60 q22 -6 24 -22 q-12 2 -24 18z" class="a" ${ST}/></g>`;
+ else if(!back)s+=frontTail(P,false);
+ s+=P.legs===2?`<g class="legs" stroke="#e08a1e" stroke-width="2.6" fill="none" stroke-linecap="round"><path class="fl fa" d="M44 72 v9 m-3 0 h6"/><path class="fl fb" d="M56 72 v9 m-3 0 h6"/></g>`
+  :`<g class="legs f" ${ST}><rect class="fl fa" x="37" y="64" width="11" height="16" rx="5.5"/><rect class="fl fb" x="52" y="64" width="11" height="16" rx="5.5"/></g>`;
+ if(P.wing)s+=`<ellipse cx="31" cy="62" rx="6" ry="11" class="a" ${ST} transform="rotate(14 31 62)"/><ellipse cx="69" cy="62" rx="6" ry="11" class="a" ${ST} transform="rotate(-14 69 62)"/>`;
+ if(P.spikes&&back)s+=`<path d="M44 74 l6 -8 l6 8z M44 62 l6 -8 l6 8z" class="a" ${ST}/>`;
+ s+=`<ellipse cx="50" cy="62" rx="20" ry="16" class="f" ${ST}/>`;
+ if(P.spikes&&back)s+=`<path d="M45 70 l5 -7 l5 7z M45 58 l5 -7 l5 7z" class="a" ${ST}/>`;
+ if(!back)s+=`<ellipse cx="50" cy="67" rx="11" ry="8" class="w"/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M31 58 q5 1 7 4"/><path d="M69 58 q-5 1 -7 4"/>${back?'<path d="M42 54 q8 3 16 0"/><path d="M42 62 q8 3 16 0"/>':''}</g>`;
+ if(back)s+=frontTail(P,true);
+ if(P.collar&&!back)s+=`<path d="M37 50 q13 8 26 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="55" r="3" fill="#ffc83d" stroke="${O}" stroke-width="1.2"/>`;
+ s+='<g class="fhead">'+frontHorn(P)+frontEars(P);
+ if(P.comb)s+=`<path d="M42 ${y-16} q-1 -8 5 -6 q1 -7 7 -3 q5 -4 6 3 q3 5 -2 8z" fill="#e8414f" ${ST}/>`;
+ s+=`<circle cx="50" cy="${y}" r="22" class="f" ${ST}/>`;
+ if(P.stripes)s+=`<g fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M50 ${y-21} v6"/><path d="M43 ${y-20} q1 4 3 5"/><path d="M57 ${y-20} q-1 4 -3 5"/></g>`;
+ if(back){
+  if(P.mane)s+=`<path d="M45 ${y-22} h10 v36 q-5 4 -10 0z" class="a" ${ST}/>`;
+  if(P.collar)s+=`<path d="M36 46 q14 6 28 0" fill="none" stroke="#e8414f" stroke-width="4" stroke-linecap="round"/>`;
+ }else{
+  if(P.sn==='monkey')s+=`<ellipse cx="50" cy="35" rx="16" ry="14" class="w"/>`;
+  if(P.mane)s+=`<path d="M43 12 q7 -12 14 0 q-7 -3 -14 0z" class="a" ${ST}/>`;
+  s+=frontSnout(P);
+  if(P.beard)s+=`<path d="M47 51 l3 9 l3 -9z" class="w" ${ST}/>`;
+  s+=CHEEK(36,40)+CHEEK(64,40)+eyes2(P.sn==='muz'?29:31);
+ }
+ if(P.tuft&&P.legs===2)s+=`<path d="M48 ${y-21} q0 -9 7 -9 q-5 3 -3 9" class="f" ${ST}/>`;
+ else if(P.tuft)s+=`<path d="M46 ${y-21} q3 -6 7 -2" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+ return s+'</g></g></g>'}
+function buildPet(kind){const P=KINDS[kind]||KINDS.dog;
+ return `<ellipse class="shd" cx="50" cy="84" rx="28" ry="4.5" fill="#000" opacity=".1"/>`+sideView(P)+fbView(P,false)+fbView(P,true)+`<text class="zz" x="82" y="10" font-size="12" font-weight="800" fill="#7a8fc9">z z</text>`}
+
+{
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PET=Object.assign({kind:'dog',color:'#ffffff',name:'Cún Bông'},ld('cunPet',{}));
+if(!KINDS[PET.kind])PET.kind='dog';
+const PK=KINDS[PET.kind];
+// --- ảnh của bé: lấy từ bộ vẽ thú cưng, mỗi hướng nhìn một ảnh
+function petSrc(view,happy){
+  const v={};petVars(PET.color).split(';').forEach(x=>{const [k,c]=x.split(':');v[k]=c});
+  const hide=['side','front','back'].filter(x=>x!==view).map(x=>'.'+x).join(',');
+  const css=`.f{fill:${v['--fur']}}.a{fill:${v['--acc']}}.w{fill:${v['--bel']}}.p{fill:${v['--pk']}}.fs{stroke:${v['--fur']}}.ps{stroke:${v['--pk']}}.zz,.shd,${hide}{display:none}${happy?'.open{display:none}':'.closed{display:none}'}`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -18 112 106"><style>${css}</style>${buildPet(PET.kind)}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+const mk=src=>{const i=new Image();i.src=src;return i};
+const IMG={front:mk(petSrc('front')),happy:mk(petSrc('front',1)),side:mk(petSrc('side')),back:mk(petSrc('back'))};
+$('heroImg').src=petSrc('front',1);$('title').textContent='Sân chơi của '+PET.name;document.title='Sân chơi '+PET.name;
+
+const GAMES=[
+ {id:'bone',em:'🦴',name:'Bắt xương',desc:'Kéo bé đớp xương, né dép và ớt',unit:'xương'},
+ {id:'cat',em:'🐱',name:'Đập mèo trộm',desc:'Chạm mèo thật nhanh, đừng chạm nhầm bé',unit:'điểm'},
+ {id:'fast',em:'⚡',name:'Ai nhanh hơn',desc:'Đèn xanh là chạm, nhanh hơn bé thì thắng',unit:'ms',low:1},
+ {id:'ball',em:'🎾',name:'Nhặt bóng',desc:'Chạm khi bóng nằm trong vòng sáng',unit:'điểm'},
+ {id:'run',em:'🏃',name:'Bé vượt rào',desc:'Chạm để nhảy, giữ lâu nhảy cao',unit:'m'},
+];
+let BEST=ld('cunGames',{});
+function drawMenu(){$('cards').innerHTML=GAMES.map(g=>`<button class="card" data-g="${g.id}"><div class="em">${g.em}</div><div><b>${g.name}</b><span>${g.desc}</span></div><i>${BEST[g.id]!=null?'Kỷ lục<br>'+BEST[g.id]+' '+g.unit:'Chưa chơi'}</i></button>`).join('');
+  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>start(b.dataset.g))}
+$('heroImg').onclick=()=>SFX.bark();
+drawMenu();
+
+// --- canvas
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(3,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)music(false);else if($('play').classList.contains('on')&&G&&!G.done)music(true)});
+addEventListener('resize',()=>{if($('play').classList.contains('on')){fit();G&&G.resize&&G.resize()}});
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const emo=(e,x,y,s)=>{cx.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y)};
+const txt=(t,x,y,s,c='#5a3a22',w=800)=>{cx.font=`${w} ${s}px ui-rounded,-apple-system,system-ui,sans-serif`;cx.fillStyle=c;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x,y)};
+const pet=(im,x,y,s,flip)=>{if(!im.complete)return;cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.drawImage(im,-s/2,-s/2,s,s);cx.restore()};
+const ground=(y,c='#f3e2c7')=>{cx.fillStyle=c;cx.fillRect(0,y,W,H-y)};
+const pops=[];const pop=(t,x,y,c)=>pops.push({t,x,y,c,a:1});
+function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=40*dt;p.a-=dt*1.2;if(p.a<=0){pops.splice(i,1);continue}cx.globalAlpha=p.a;txt(p.t,p.x,p.y,20,p.c||'#c0392b');cx.globalAlpha=1}}
+const hearts=n=>{for(let i=0;i<3;i++){cx.globalAlpha=i<n?1:.25;emo('❤️',22+i*26,22,20)}cx.globalAlpha=1};
+const buzz=t=>{try{navigator.vibrate&&navigator.vibrate(t)}catch(e){}};
+// ===== Âm thanh: tự tạo bằng Web Audio, không cần tải file =====
+let AC=null,MASTER=null,SOUND=ld('cunSound',{fx:true,music:true});
+function audio(){if(!AC){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new (window.AudioContext||window.webkitAudioContext)();MASTER=AC.createGain();MASTER.gain.value=.55;MASTER.connect(AC.destination)}catch(e){AC=null}}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,dur,o2={}){if(!f)return;return tone2(f,dur,o2)}
+function tone2(f,dur,{type='sine',vol=.3,to=null,at=0,attack=.005}={}){const a=audio();if(!a||!SOUND.fx)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+dur+.02)}
+function noise(dur,{vol=.2,at=0,freq=1200}={}){const a=audio();if(!a||!SOUND.fx)return;const t=a.currentTime+at,b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type='bandpass';f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(MASTER);src.start(t)}
+const SFX={
+  bark(at=0){tone(620,.13,{type:'sawtooth',vol:.22,to:260,at});noise(.1,{vol:.12,at,freq:900});tone(700,.12,{type:'sawtooth',vol:.18,to:300,at:at+.17});noise(.09,{vol:.1,at:at+.17,freq:900})},
+  whine(){tone(900,.45,{type:'triangle',vol:.18,to:420})},
+  chomp(){noise(.06,{vol:.25,freq:500});tone(260,.08,{type:'square',vol:.12,to:180,at:.02})},
+  coin(n=0){const f=880*Math.pow(1.06,Math.min(n,12));tone(f,.09,{type:'square',vol:.12});tone(f*1.5,.14,{type:'square',vol:.12,at:.07})},
+  bad(){tone(200,.28,{type:'sawtooth',vol:.18,to:90})},
+  jump(){tone(320,.16,{type:'sine',vol:.25,to:760})},
+  tick(){tone(1200,.04,{type:'square',vol:.08})},
+  go(){tone(1046,.18,{type:'square',vol:.16})},
+  boing(){tone(180,.25,{type:'sine',vol:.3,to:520})},
+  win(){[523,659,784,1046].forEach((f,i)=>tone(f,.18,{type:'triangle',vol:.2,at:i*.1}))},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,.25,{type:'triangle',vol:.18,at:i*.16}))},
+  tap(){tone(660,.05,{type:'sine',vol:.15})},
+};
+// nhạc nền: giai điệu ngũ cung vui, lặp lại
+let musicT=null,beat=0;const MEL=[523,587,659,784,659,587,523,440,523,659,784,880,784,659,587,523],BASS=[131,0,196,0,175,0,196,0];
+function music(on){clearInterval(musicT);musicT=null;if(!on||!SOUND.music)return;audio();beat=0;
+  musicT=setInterval(()=>{if(!AC||!SOUND.music)return;const m=MEL[beat%MEL.length],b=BASS[beat%BASS.length];
+    if(beat%2===0||Math.random()<.6){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+.25)}
+    if(b){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=b;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+.32)}
+    beat++},230)}
+function drawSound(){$('sndFx').textContent=SOUND.fx?'🔊':'🔇';$('sndMu').textContent='🎵';$('sndMu').style.opacity=SOUND.music?1:.45;
+  $('sndFx').setAttribute('aria-label',SOUND.fx?'Tắt tiếng hiệu ứng':'Bật tiếng hiệu ứng');$('sndMu').setAttribute('aria-label',SOUND.music?'Tắt nhạc nền':'Bật nhạc nền')}
+
+let G=null,gid=null,score=0,last=0,raf=0,shake=0;
+function setScore(v){score=v;$('score').textContent=v}
+function start(id){gid=id;const g=GAMES.find(x=>x.id===id);$('gname').textContent=g.em+' '+g.name;$('best').textContent='Kỷ lục '+(BEST[id]!=null?BEST[id]+' '+g.unit:'–');
+  $('menu').style.display='none';$('play').classList.add('on');$('over').classList.remove('on');fit();pops.length=0;shake=0;setScore(0);
+  audio();SFX.bark();music(true);
+  G=MAKE[id]();cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;cx.clearRect(0,0,W,H);cx.save();
+  if(shake>0){shake-=dt;cx.translate(rnd(-5,5),rnd(-5,5))}
+  G.step(dt);drawPops(dt);cx.restore();if(G&&!G.done)raf=requestAnimationFrame(loop)}
+const LINES={good:['Chủ đỉnh quá! 🐾','Phản xạ như siêu cún!','Em phục chủ sát đất!'],ok:['Cũng ra gì đó chủ ơi','Lần sau mình cố hơn nha','Chơi tiếp đi, em còn sung!'],bad:['Hic, thua rồi…','Không sao, em vẫn thương chủ 💕','Làm ván nữa gỡ gạc nha!']};
+function over(val,title,extraLine){G.done=true;const g=GAMES.find(x=>x.id===gid),b=BEST[gid];
+  const better=val!=null&&(g.low||val>0)&&(b==null||(g.low?val<b:val>b));if(better){BEST[gid]=val;sv('cunGames',BEST)}
+  $('oTitle').textContent=better&&val!=null?'🏆 Kỷ lục mới!':title||'Hết lượt!';
+  $('oScore').textContent=val!=null?val+' '+g.unit:'–';
+  $('oLine').textContent=extraLine||pick(better?LINES.good:(val?LINES.ok:LINES.bad));
+  music(false);(better||val)?SFX.win():SFX.lose();if(better)SFX.bark(.5);
+  $('overImg').src=better?petSrc('front',1):petSrc('front');$('over').classList.add('on');buzz(better?[30,40,30]:60)}
+$('oAgain').onclick=()=>start(gid);
+$('sndFx').onclick=()=>{SOUND.fx=!SOUND.fx;sv('cunSound',SOUND);drawSound();SFX.tap()};
+$('sndMu').onclick=()=>{SOUND.music=!SOUND.music;sv('cunSound',SOUND);drawSound();music($('play').classList.contains('on')&&!G?.done)};
+drawSound();
+$('oMenu').onclick=$('back').onclick=()=>{music(false);if(G)G.done=true;cancelAnimationFrame(raf);$('play').classList.remove('on');$('over').classList.remove('on');$('menu').style.display='';drawMenu()};
+
+// --- chạm
+let ptr=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top};G&&!G.done&&G.down&&G.down(ptr.x,ptr.y)});
+cv.addEventListener('pointermove',e=>{if(!ptr)return;const r=cv.getBoundingClientRect();ptr={x:e.clientX-r.left,y:e.clientY-r.top};G&&!G.done&&G.move&&G.move(ptr.x,ptr.y)});
+const up=()=>{ptr=null;G&&!G.done&&G.up&&G.up()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+const MAKE={
+// 1. BẮT XƯƠNG
+bone(){let x=W/2,tx=W/2,lives=3,items=[],t=0,next=.6,speed=170,eat=0;const S=Math.min(130,W*.32);
+  return{down(px){tx=px},move(px){tx=px},step(dt){t+=dt;speed=170+t*7;next-=dt;
+    if(next<=0){next=Math.max(.32,.95-t*.018);const r=Math.random();items.push({x:rnd(30,W-30),y:-30,k:r<.74?'🦴':r<.88?'🩴':'🌶️',r:rnd(-1,1)})}
+    x+=(tx-x)*Math.min(1,dt*14);x=Math.max(S/2,Math.min(W-S/2,x));
+    const gy=H-28;ground(gy);const py=gy-S/2+6;eat=Math.max(0,eat-dt);
+    for(let i=items.length-1;i>=0;i--){const it=items[i];it.y+=speed*dt;it.r+=dt*2;
+      cx.save();cx.translate(it.x,it.y);cx.rotate(it.r);emo(it.k,0,0,34);cx.restore();
+      if(it.y>py-S*.45&&it.y<py-S*.05&&Math.abs(it.x-x)<S*.42){items.splice(i,1);
+        if(it.k==='🦴'){setScore(score+1);eat=.25;pop('+1',it.x,it.y-20,'#2e8b57');SFX.chomp();SFX.coin(score%8)}else{lives--;shake=.3;buzz(80);SFX.bad();SFX.whine();pop(it.k==='🩴'?'Ối dép!':'Cay quá!',it.x,it.y-20)}}
+      else if(it.y>H+40)items.splice(i,1)}
+    pet(eat>0?IMG.happy:IMG.front,x,py,S);hearts(lives);
+    if(lives<=0)over(score,'Hết tim rồi!')}}},
+// 2. ĐẬP MÈO
+cat(){const holes=[];let time=30,next=.5,shown=0;
+  const lay=()=>{holes.length=0;const cols=2,rows=3,cw=W/cols,rh=(H-60)/rows;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)holes.push({x:cw*(c+.5),y:60+rh*(r+.62),w:Math.min(cw*.7,150),k:null,t:0,up:0,hit:0})};lay();
+  return{resize:lay,down(px,py){for(const h of holes){if(h.k&&!h.hit&&Math.abs(px-h.x)<h.w*.55&&py<h.y+20&&py>h.y-h.w*.95){h.hit=.35;
+      if(h.k==='cat'){setScore(score+1);pop('Gâu! +1',h.x,h.y-h.w*.8,'#2e8b57');buzz(15);SFX.bark();tone(1400,.12,{type:'triangle',vol:.12,to:700,at:.05})}else{setScore(Math.max(0,score-2));pop('Ơ em mà! −2',h.x,h.y-h.w*.8);shake=.25;buzz(80);SFX.whine()}return}}SFX.tap()},
+    step(dt){time-=dt;next-=dt;shown+=dt;
+      if(next<=0){const free=holes.filter(h=>!h.k);if(free.length){const h=pick(free);tone(h.k?0:500,.05,{type:'sine',vol:.06,to:800});h.k=Math.random()<.78?'cat':'dog';h.t=Math.max(.55,1.15-shown*.02);h.up=0;h.hit=0}next=Math.max(.35,.8-shown*.015)}
+      {const sec=Math.ceil(Math.max(0,time));if(sec<=5&&sec!==this.lastSec){this.lastSec=sec;SFX.tick()}}
+      txt('⏱ '+Math.ceil(Math.max(0,time))+' giây',W/2,26,18);
+      for(const h of holes){cx.fillStyle='#e9d2b4';cx.beginPath();cx.ellipse(h.x,h.y,h.w/2,h.w*.16,0,0,7);cx.fill();
+        if(h.k){h.t-=dt;h.up=Math.min(1,h.up+dt*7);if(h.hit){h.hit-=dt;if(h.hit<=0){h.k=null;continue}}if(h.t<=0&&!h.hit){h.up-=dt*14;if(h.up<=0){h.k=null;continue}}
+          const s=h.w*.8,yy=h.y-s*.42*h.up;cx.save();cx.beginPath();cx.rect(h.x-h.w,h.y-h.w*1.4,h.w*2,h.w*1.4);cx.clip();
+          if(h.k==='cat')emo(h.hit?'😿':'😼',h.x,yy+6,s*.8);else pet(h.hit?IMG.happy:IMG.front,h.x,yy,s);cx.restore()}
+        cx.fillStyle='#d9bc96';cx.beginPath();cx.ellipse(h.x,h.y+2,h.w/2,h.w*.1,0,0,Math.PI);cx.fill()}
+      if(time<=0)over(score,'Hết giờ!')}}},
+// 3. AI NHANH HƠN
+fast(){let st='ready',t=0,wait=0,round=0,win=0,best=null,mine=0,dog=0,msg='Chạm để bắt đầu';
+  return{down(){if(st==='ready'||st==='result'){if(round>=5){return}st='red';wait=rnd(1.3,3.6);t=0;msg='';SFX.tick()}
+      else if(st==='red'){st='result';round++;mine=null;dog=Math.round(rnd(230,420));msg='Sớm quá! Bé lấy mất xương 😝';buzz(80);SFX.bad();SFX.bark(.2);if(round>=5)setTimeout(fin,1200)}
+      else if(st==='green'){mine=Math.round(t*1000);dog=Math.round(rnd(230,420));st='result';round++;const w=mine<dog;if(w){win++;setScore(win)}best=best==null?mine:Math.min(best,mine);
+        msg=w?'Chủ nhanh hơn! Xương là của chủ 🦴':'Bé nhanh hơn rồi, hihi';buzz(w?20:60);w?SFX.coin(4):SFX.bark();if(round>=5)setTimeout(fin,1200)}},
+    step(dt){t+=dt;if(st==='red'&&t>=wait){st='green';t=0;SFX.go()}
+      const cy=H*.3,r=Math.min(W,H)*.17;cx.fillStyle='#3b2a20';cx.beginPath();cx.roundRect(W/2-r*1.15,cy-r*1.15,r*2.3,r*2.3,26);cx.fill();
+      cx.fillStyle=st==='green'?'#2ecc71':st==='red'?'#e74c3c':'#7f8c8d';cx.beginPath();cx.arc(W/2,cy,r,0,7);cx.fill();
+      txt(st==='green'?'CHẠM!':st==='red'?'Chờ…':round>=5?'Xong':'Sẵn sàng?',W/2,cy,st==='green'?34:24,'#fff');
+      txt('Ván '+Math.min(5,round+(st==='red'||st==='green'?1:0))+'/5 · Thắng '+win,W/2,cy+r*1.15+26,16,'#9a7356',700);
+      const by=H*.72,S=Math.min(120,W*.3);pet(st==='result'&&mine!=null&&mine>=dog?IMG.happy:IMG.front,W*.75,by,S);emo('🦴',W/2,by+S*.25,36);emo('👆',W*.25,by+10,52);
+      if(st==='result'){txt(mine!=null?'Chủ: '+mine+' ms':'Chủ: chạm sớm',W*.25,by+S*.62,15);txt('Bé: '+dog+' ms',W*.75,by+S*.62,15)}
+      if(msg)txt(msg,W/2,H*.53,17)}};
+  function fin(){over(best,win>=3?'Chủ thắng '+win+'/5!':'Bé thắng rồi!',best==null?'Toàn chạm sớm, bình tĩnh nha chủ':'Nhanh nhất: '+best+' ms · thắng '+win+'/5')}},
+// 4. NHẶT BÓNG
+ball(){let lives=3,combo=0,b={x:W*.3,y:H*.25,vx:180,vy:140},jump=0,flash=0,missF=0;const R=16;
+  return{down(){const cxr=W/2,cyr=H*.42,rr=Math.min(W,H)*.13,d=Math.hypot(b.x-cxr,b.y-cyr);
+      if(d<rr-R*.2){combo++;setScore(score+combo);pop('+'+combo+(combo>2?' combo!':''),b.x,b.y-24,'#2e8b57');jump=.4;flash=.25;buzz(15);SFX.boing();SFX.coin(combo);
+        const sp=Math.min(560,200+score*6),a=rnd(0,Math.PI*2);b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp}
+      else{lives--;combo=0;missF=.3;shake=.25;buzz(80);pop('Trượt!',b.x,b.y-24);SFX.bad()}
+      if(lives<=0)over(score,'Hết lượt!')},
+    step(dt){const cxr=W/2,cyr=H*.42,rr=Math.min(W,H)*.13,top=40,bot=H*.68;
+      b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<R){b.x=R;b.vx*=-1}if(b.x>W-R){b.x=W-R;b.vx*=-1}if(b.y<top+R){b.y=top+R;b.vy*=-1}if(b.y>bot-R){b.y=bot-R;b.vy*=-1}
+      flash=Math.max(0,flash-dt);missF=Math.max(0,missF-dt);jump=Math.max(0,jump-dt);
+      const inR=Math.hypot(b.x-cxr,b.y-cyr)<rr-R*.2,pulse=1+Math.sin(performance.now()/180)*.04;
+      cx.fillStyle=flash?'rgba(46,204,113,.35)':inR?'rgba(255,214,102,.45)':'rgba(255,214,102,.18)';cx.beginPath();cx.arc(cxr,cyr,rr*pulse,0,7);cx.fill();
+      cx.lineWidth=5;cx.strokeStyle=missF?'#e74c3c':inR?'#f0a500':'#f3cf7a';cx.stroke();
+      cx.fillStyle='#c9e265';cx.beginPath();cx.arc(b.x,b.y,R,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.beginPath();cx.arc(b.x-R*.9,b.y,R*.8,-1,1);cx.stroke();cx.beginPath();cx.arc(b.x+R*.9,b.y,R*.8,Math.PI-1,Math.PI+1);cx.stroke();
+      const gy=H-24;ground(gy);const S=Math.min(110,W*.27);pet(jump?IMG.happy:IMG.front,W/2,gy-S/2+6-Math.sin(jump/.4*Math.PI)*40,S);
+      hearts(lives);if(combo>1)txt('Combo x'+combo,W-60,22,16,'#c0703f')}}},
+// 5. VƯỢT RÀO
+run(){const gy=()=>H*.74;let y=0,vy=0,hold=false,holdT=0,obs=[],next=1.2,speed=280,dist=0,t=0,dead=false,clouds=[...Array(4)].map(()=>({x:rnd(0,W),y:rnd(40,H*.35),s:rnd(.6,1.2)}));const S=Math.min(96,W*.24),X=W*.2;
+  const jump=()=>{if(y>=0){vy=-760;hold=true;holdT=0;buzz(10);SFX.jump()}};
+  return{down(){jump()},up(){hold=false},
+    step(dt){if(dead)return;t+=dt;speed=280+t*9;dist+=speed*dt;{const sc=Math.floor(dist/40);if(sc&&sc%50===0&&sc!==score)SFX.coin(6);setScore(sc)}
+      if(hold&&vy<0&&holdT<.25){holdT+=dt;vy+=1300*dt}else vy+=2600*dt;y+=vy*dt;if(y>0){y=0;vy=0}
+      next-=dt;if(next<=0){const k=pick([['💧',30,14],['🚧',38,40],['🐈',40,34],['🪨',34,26],['🌵',34,48]]);obs.push({x:W+40,k:k[0],w:k[1],h:k[2]});next=rnd(.75,1.5)*Math.max(.6,1-t*.01)}
+      cx.fillStyle='#fff';for(const c of clouds){c.x-=speed*.15*dt*c.s;if(c.x<-60)c.x=W+60;cx.globalAlpha=.9;cx.beginPath();cx.ellipse(c.x,c.y,34*c.s,14*c.s,0,0,7);cx.ellipse(c.x+18*c.s,c.y-8*c.s,22*c.s,14*c.s,0,0,7);cx.fill();cx.globalAlpha=1}
+      const G0=gy();ground(G0);cx.fillStyle='#e9d2b4';for(let i=0;i<W/40+2;i++){const xx=((i*40-dist)%40+40)%40+i*40-40;cx.fillRect(xx,G0+14,18,4)}
+      const bob=y<0?0:Math.abs(Math.sin(t*14))*4,py=G0-S/2+8+y-bob;
+      for(let i=obs.length-1;i>=0;i--){const o=obs[i];o.x-=speed*dt;emo(o.k,o.x,G0-o.h/2+4,o.h+8);if(o.x<-60){obs.splice(i,1);continue}
+        if(Math.abs(o.x-X)<(o.w+S*.5)/2*.8&&py+S*.32>G0-o.h+6){dead=true;shake=.35;buzz(120);music(false);SFX.bad();SFX.whine();pet(IMG.front,X,py,S);setTimeout(()=>over(Math.floor(dist/40),'Ui da, vấp rồi!'),450);return}}
+      pet(y<0?IMG.happy:IMG.side,X,py,S);
+      if(t<2.5)txt('Chạm để nhảy · giữ lâu nhảy cao',W/2,H*.2,16,'#9a7356',700)}}},
+};
+}
+</script>
+</body>
+</html>
