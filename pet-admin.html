@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quản lý đơn Pet</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đơn Pet">
+<link rel="apple-touch-icon" href="cun-180.png">
+<style>
+:root{--bg:#fdf3e4;--ink:#5a3a22;--card:#fff;--line:#f0e0cf;--acc:#e7a07a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+.muted{opacity:.65;font-size:14px}
+button,select{font:700 15px inherit;font-family:inherit;border:0;border-radius:14px;height:44px;padding:0 16px}
+.yes{background:var(--acc);color:#fff}.no{background:#f1e4d6;color:#8a6448}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.code{font:800 20px ui-monospace,monospace;letter-spacing:2px;user-select:all}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#err{color:#c0392b;font-size:14px;white-space:pre-wrap}
+.gift{display:flex;gap:8px}.gift select{flex:1;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.paid{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>Đơn mua Pet</h1><div class="muted" id="who">Chưa đăng nhập</div></div><button class="no" id="out" hidden>Thoát</button></div>
+<div id="login" style="margin-top:20px"><p>Đăng nhập bằng tài khoản Google chủ shop (cùng tài khoản quản lý app phường).</p><button class="yes" id="in" style="width:100%">Đăng nhập Google</button></div>
+<p id="err"></p>
+<div id="app" hidden>
+  <h2>⏳ Đơn chờ xác nhận</h2>
+  <p class="muted">Mở app ngân hàng, tìm giao dịch có nội dung <b>PET + mã</b> dưới đây. Đúng số tiền thì bấm Xác nhận.</p>
+  <div id="pend"><p class="muted">Đang tải…</p></div>
+  <h2>🎁 Tặng / bán tay một bé</h2>
+  <div class="gift"><select id="gk"></select><button class="yes" id="gGo">Tạo mã</button></div>
+  <div id="gOut"></div>
+  <h2>✓ Đơn đã xác nhận gần đây</h2>
+  <div id="done"></div>
+</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection, query, where, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fb=initializeApp({apiKey:"AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA",authDomain:"phuong-online.firebaseapp.com",projectId:"phuong-online",storageBucket:"phuong-online.firebasestorage.app",messagingSenderId:"520019267937",appId:"1:520019267937:web:2bada9c27a6e0afd4e3520"});
+const auth=getAuth(fb),db=getFirestore(fb),$=id=>document.getElementById(id);
+const N={dog:'Chó',cat:'Mèo',rabbit:'Thỏ',fish:'Cá',bird:'Chim',snake:'Rắn',mouse:'Chuột',ox:'Trâu',tiger:'Hổ',dragon:'Rồng',horse:'Ngựa',goat:'Dê',monkey:'Khỉ',rooster:'Gà',pig:'Heo'};
+const vnd=n=>(Number(n)||0).toLocaleString('vi-VN')+'đ';
+const when=t=>t?new Date(Number(t)).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const err=e=>{$('err').textContent=e?(e.code==='permission-denied'?'Tài khoản này không phải chủ shop, hoặc chưa dán quy tắc Firestore mới.':(e.message||String(e))):''};
+$('gk').innerHTML=Object.entries(N).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+getRedirectResult(auth).catch(err);
+$('in').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked')return signInWithRedirect(auth,new GoogleAuthProvider());if(!/popup-closed|cancelled/.test(e.code))err(e)}};
+$('out').onclick=()=>signOut(auth);
+let un=[];
+onAuthStateChanged(auth,u=>{un.forEach(f=>f());un=[];
+  $('login').hidden=!!u;$('app').hidden=!u;$('out').hidden=!u;$('who').textContent=u?u.email:'Chưa đăng nhập';if(!u)return;
+  un.push(onSnapshot(query(collection(db,'pet_orders'),where('st','==','pending'),limit(50)),snap=>{err();
+    const L=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
+    $('pend').innerHTML=L.length?L.map(o=>`<div class="card"><div class="top"><div><b>${esc(N[o.kind]||o.kind)}</b> · ${vnd(o.amt)}<div class="muted">${when(o.at)}</div></div></div>
+      <div class="muted" style="margin-top:6px">Nội dung chuyển khoản:</div><div class="code">PET ${esc(o.id)}</div>
+      <div class="row"><button class="no" data-x="${esc(o.id)}">Không thấy tiền</button><button class="yes" data-ok="${esc(o.id)}">Xác nhận ✓</button></div></div>`).join(''):'<p class="muted">Chưa có đơn nào đang chờ.</p>';
+    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{b.disabled=true;updateDoc(doc(db,'pet_orders',b.dataset.ok),{st:'paid',paidAt:Date.now()}).catch(e=>{b.disabled=false;err(e)})});
+    document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(confirm('Huỷ đơn PET '+b.dataset.x+'? Khách sẽ phải đặt lại.'))updateDoc(doc(db,'pet_orders',b.dataset.x),{st:'rejected'}).catch(err)});
+  },err));
+  un.push(onSnapshot(query(collection(db,'pet_orders'),where('st','==','paid'),limit(100)),snap=>{
+    const L=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.paidAt||b.at)-(a.paidAt||a.at)).slice(0,30);
+    const sum=snap.docs.reduce((a,d)=>a+(Number(d.data().amt)||0),0);
+    $('done').innerHTML=`<p class="muted">${snap.size} đơn · ${vnd(sum)}</p>`+L.map(o=>`<div class="paid"><span><b>${esc(N[o.kind]||o.kind)}</b> ${o.amt?vnd(o.amt):'(tặng)'}</span><span class="code" style="font-size:14px">${esc(o.id)}</span><span class="muted">${when(o.paidAt||o.at)}</span></div>`).join('');
+  },err));
+});
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>A[x%32]).join('')}
+$('gGo').onclick=async()=>{const k=$('gk').value,c=newCode();
+  try{await setDoc(doc(db,'pet_orders',c),{kind:k,st:'paid',at:Date.now(),paidAt:Date.now(),amt:0});
+    $('gOut').innerHTML=`<div class="card">Mã cho bé <b>${N[k]}</b>:<div class="code">${c}</div><div class="muted">Gửi mã này cho người nhận. Họ mở app → Đổi bé → ô "Mã đã mua" → Khôi phục.</div></div>`}catch(e){err(e)}};
+</script>
+</body>
+</html>
