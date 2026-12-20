@@ -322,7 +322,12 @@ const SFX={
 let VOICE=null,lastSay=0;const TTS=window.speechSynthesis;
 function pickVoice(){try{const v=TTS.getVoices();VOICE=v.find(x=>/^vi/i.test(x.lang))||null}catch(e){}}
 if(TTS){pickVoice();try{TTS.onvoiceschanged=pickVoice}catch(e){}}
-function say(t,force){if(!TTS||!SOUND.fx)return;const now=performance.now();if(!force&&now-lastSay<650)return;lastSay=now;
+function squeak(t){try{if(!AC||!SOUND.fx)return;const ouch=/[ÁáÚúỐốUu]i|Á|Úi|Ối|Ui|da|Hu/.test(t),n=AC.currentTime;
+  for(const [f,q] of [[ouch?1000:1300,6],[ouch?2400:2900,9]]){const o=AC.createOscillator(),bp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';
+    o.frequency.setValueAtTime(ouch?760:520,n);o.frequency.exponentialRampToValueAtTime(ouch?420:900,n+.16);bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.35,n+.015);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(bp);bp.connect(g);g.connect(MASTER);o.start(n);o.stop(n+.22)}}catch(e){}}
+function say(t,force){if(!SOUND.fx)return;if(G&&!G.done&&!force&&performance.now()-lastSay<650)return;if(G&&!G.done){lastSay=performance.now();squeak(t);return}if(!TTS)return;const now=performance.now();if(!force&&now-lastSay<650)return;lastSay=now;
+  if(G&&!G.done){squeak(t);return}   // đang chơi: kêu bằng tiếng tổng hợp, không dùng giọng đọc (giọng đọc làm iPhone khựng)
   try{TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(VOICE)u.voice=VOICE;u.pitch=1.9;u.rate=1.25;u.volume=1;TTS.speak(u)}catch(e){}}
 const OUCH=['Á!','Úi!','Ối!','Ui da!','Á á!','Úi giời!'],YUM=['Ngon!','Măm măm!','Yeah!','Tuyệt!','Thêm nữa!'];
 const sayPick=(a,p=1)=>{if(Math.random()<p)say(pick(a))};
@@ -337,7 +342,7 @@ function drawSound(){$('sndFx').textContent=SOUND.fx?'🔊':'🔇';$('sndMu').te
   $('sndFx').setAttribute('aria-label',SOUND.fx?'Tắt tiếng hiệu ứng':'Bật tiếng hiệu ứng');$('sndMu').setAttribute('aria-label',SOUND.music?'Tắt nhạc nền':'Bật nhạc nền')}
 
 let G=null,gid=null,score=0,last=0,raf=0,shake=0;
-function setScore(v){score=v;$('score').textContent=v}
+function setScore(v){if(v===score&&$('score').textContent!=='')return;score=v;$('score').textContent=v}
 function start(id){gid=id;const g=GAMES.find(x=>x.id===id);$('gname').textContent=g.em+' '+g.name;$('best').textContent='Kỷ lục '+(BEST[id]!=null?BEST[id]+' '+g.unit:'–');
   $('menu').style.display='none';$('play').classList.add('on');$('over').classList.remove('on');fit();pops.length=0;shake=0;setScore(0);
   audio();SFX.bark();music(true);say(pick(['Chơi nào!','Bắt đầu nha!','Gâu gâu, chơi thôi!']),true);
