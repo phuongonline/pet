@@ -203,6 +203,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 #hint{display:none}
 #xtoast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translate(-50%,-10px);background:#5a3a22;color:#fff;padding:9px 16px;border-radius:18px;font:800 13px inherit;opacity:0;transition:all .25s;z-index:9;white-space:nowrap;pointer-events:none}
 #xtoast.on{opacity:1;transform:translate(-50%,0)}
+#askChip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:7;height:38px;padding:0 16px;border:2px solid #e7a07a;border-radius:19px;background:#fff;color:#5a3a22;font:800 14px inherit;font-family:inherit;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.08);animation:askb 1.6s ease-in-out infinite}
+@keyframes askb{50%{transform:translateX(-50%) translateY(-4px)}}
 </style>
 <div id="sky"></div><div id="stars"></div><div id="sun"></div>
 <div id="xworld"><div class="L" id="Lcloud"></div><div class="L dim" id="Lhill"></div><div class="L dim" id="Ltree"></div><div class="L dim" id="Lmain"></div><div class="L" id="lights"></div><div id="wl"><div id="bed" aria-hidden="true"></div></div><div class="L dim" id="Lfront"></div></div>
@@ -570,7 +572,7 @@ function mkNpc(o){const d=document.createElement('div');d.className='npc';
   document.getElementById('wl').appendChild(d);
   Object.assign(o,{el:d,svg:d.querySelector('svg'),pose:d.querySelector('.pose'),flip:d.querySelector('.flip'),bub:d.querySelector('.nsay'),face:1,mode:'idle',tx:null});
   d.addEventListener('pointerdown',e=>e.stopPropagation());
-  d.addEventListener('click',()=>{nsay(o,o.line[Math.random()*o.line.length|0],2600);nheart(o,2)});
+  d.addEventListener('click',()=>{if(typeof friendTap==='function'&&friendTap(o))return;nsay(o,o.line[Math.random()*o.line.length|0],2600);nheart(o,2)});
   N[o.id]=o}
 NPCS.forEach(mkNpc);
 function placeNpcs(){for(const o of NPCS){const pl=PL[o.home];
@@ -589,7 +591,7 @@ nmode(N.tun,'sniff');
 const VISIT={na:['Em sang chơi với bé Na nha 💕','Na ơi! Em tới nè 🐾'],mit:['Mít ơi dậy chơi đi!','Mít lại ngủ trên mái nữa 😂'],bong:['Bông ơi cho em một củ cà rốt 🥕','Đừng sợ, em hiền mà'],tun:['Tũn ơi có gì ngon không? 😋','Hai đứa mình ăn chung nha'],shop:['Cô Ba ơi có đồ mới chưa? 🦴','Em đứng ngắm tủ kính thôi 👀'],park:['Đi công viên chơi cầu trượt nè 🛝','Wheee! 🎈'],home:['Về nhà thôi 🏠','Nhà mình là nhất 💕']};
 function pickVisit(){const r=Math.random();if(r<.34)return 'na';if(r<.56)return 'home';const ks=PLACES.filter(p=>p.n&&!['na','home'].includes(p.k)).map(p=>p.k);return ks[Math.random()*ks.length|0]}
 const SHOPLINE=['Ở đây nhiều đồ đẹp quá 😍','Em đứng ngắm tủ kính thôi 👀','Chủ mua cho em một món đi mà 🥺'];
-function visitArrive(k){talk((VISIT[k]||SHOPLINE)[Math.random()*(VISIT[k]?2:3)|0],2800);markNav(k);
+function visitArrive(k){if(typeof FRIEND!=='undefined'&&FRIEND[k])addLuv(k,3);talk((VISIT[k]||SHOPLINE)[Math.random()*(VISIT[k]?2:3)|0],2800);markNav(k);
   if(k==='na'){const n=N.na;n.face=-1;nmode(n,'happy');set('happy',2400);nheart(n,4);setTimeout(()=>nsay(n,['Anh '+PET.name+' tới rồi 💕','Chơi đuổi bắt nha!'][Math.random()*2|0],2600),900);setTimeout(()=>nmode(n,'idle'),2600)}
   else if(k==='tun'){nmode(N.tun,'happy');set('happy',1600);setTimeout(()=>nmode(N.tun,'sniff'),1800)}
   else if(k==='bong'){nmode(N.bong,'tilt');set('idle',1800,'tilt');setTimeout(()=>nmode(N.bong,'idle'),1800)}
@@ -701,6 +703,81 @@ function worldTick(dt){
 buildWorld();setTod(autoTod());markNav('home');
 let xrz;addEventListener('resize',()=>{clearTimeout(xrz);xrz=setTimeout(()=>{buildWorld();bounds()},200)});
 
+// ===== Chuyện bé lén đem đồ đi tặng bạn =====
+const FRIEND={na:'bé Na',mit:'Mít',bong:'Bông',tun:'Tũn'};
+let LUV=Object.assign({na:10,mit:0,bong:0,tun:0},ld('xomLuv',{}));
+let LOAN=ld('xomLoan',null);              // {id,slot,to,at,asked,told}
+const saveLuv=()=>sv('xomLuv',LUV),saveLoan=()=>sv('xomLoan',LOAN);
+const hearts=v=>v<20?'🤍':v<50?'💗':v<80?'💗💗':'💗💗💗';
+function tagNpcs(){for(const id in FRIEND){const o=N[id];if(o)o.el.querySelector('.tag').textContent=o.name+' '+hearts(LUV[id])}}
+function addLuv(id,n){LUV[id]=Math.max(0,Math.min(100,(LUV[id]||0)+n));saveLuv();tagNpcs()}
+// đồ bạn đang đeo (của bé nhà mình tặng)
+const NSLOT={hat:'top:-20px;font-size:30px',eye:'top:21px;font-size:24px',neck:'top:45px;font-size:19px',body:'top:50px;font-size:30px'};
+function drawGifted(){for(const id in FRIEND){const o=N[id];if(!o)continue;let e=o.el.querySelector('.gift');
+  if(LOAN&&LOAN.to===id&&GALL[LOAN.id]){if(!e){e=document.createElement('div');e.className='acc gift';o.el.appendChild(e)}
+    e.textContent=GALL[LOAN.id].e;e.style.cssText='position:absolute;left:50%;transform:translateX(-50%);line-height:1;'+NSLOT[LOAN.slot];
+    const bow=o.el.querySelector('.acc:not(.gift)');if(bow)bow.style.display=LOAN.slot==='hat'?'none':''}
+  else{if(e)e.remove();const bow=o.el.querySelector('.acc:not(.gift)');if(bow)bow.style.display=''}}}
+const EXCUSE=[
+ g=>'Dạ… gió thổi bay '+g+' mất rồi chủ ơi 🌬️',
+ g=>'Có con quạ to đùng sà xuống cướp '+g+' đó! 🐦‍⬛',
+ g=>'Em cất '+g+' kỹ quá… giờ quên mất chỗ rồi 🥺',
+ g=>'Em đem '+g+' đi giặt cho thơm, chưa khô ạ 🧺',
+ g=>'Mít mượn '+g+' đi dự tiệc trên mái nhà rồi 😼',
+ g=>'Tũn tưởng '+g+' là bánh nên… à không, không có gì đâu 😅',
+ g=>g+' tự mọc chân đi chơi rồi chủ ạ 🦵',
+ g=>'Em chôn '+g+' dưới gốc cây cho an toàn, mà quên cây nào 🌳',
+ g=>'Chắc '+g+' về nhà ông bà ngoại ăn Tết sớm á 🧧',
+ g=>'Em… em không biết gì hết, em chỉ là con '+PK.n.toLowerCase()+' nhỏ thôi 🙈'];
+const gname=()=>LOAN&&GALL[LOAN.id]?GALL[LOAN.id].n.toLowerCase():'đồ';
+// nút nhỏ để chủ hỏi
+function drawAskChip(){let c=document.getElementById('askChip');
+  const need=LOAN&&!LOAN.done;if(!need){if(c)c.remove();return}
+  if(!c){c=document.createElement('button');c.id='askChip';document.body.appendChild(c);c.onclick=askWhere}
+  c.textContent=LOAN.told?'🐾 Sang nhà '+FRIEND[LOAN.to]+' xem '+gname():'🤔 Ủa, '+gname()+' của '+PET.name+' đâu?'}
+function askWhere(){if(!LOAN)return;
+  if(LOAN.told){goPlace(LOAN.to,'Dạ… để em dẫn chủ đi 🙈');return}
+  LOAN.asked=(LOAN.asked||0)+1;saveLoan();
+  S.beg=true;S.visit=null;goTo(S.x,S.y,'walk');set('idle',0,'tilt');setView('front');
+  const ex=cap(EXCUSE[(LOAN.ex=(LOAN.ex??Math.random()*EXCUSE.length|0)+1)%EXCUSE.length](gname()));saveLoan();
+  talk(ex,4000);
+  sheet(`<h3>🤔 ${cap(gname())} đâu rồi?</h3><p style="font-size:16px;color:inherit;margin:8px 0 14px">“${escH(ex)}”</p>
+  <div class="row2"><button class="no" id="lAgain">Hỏi lại 🤨</button><button class="yes" id="lTruth">Nói thật đi! 😤</button></div>`);
+  $('lAgain').onclick=()=>{closeSheet();setTimeout(LOAN.asked>=3?confess:askWhere,250)};
+  $('lTruth').onclick=()=>{closeSheet();setTimeout(confess,250)}}
+function confess(){if(!LOAN)return;LOAN.told=true;saveLoan();drawAskChip();
+  S.beg=true;set('idle',0,'tiltR');setView('front');talk('Em… em xin lỗi 🙈',2200);
+  sheet(`<h3>🙈 ${escH(PET.name)} thú nhận</h3><p style="font-size:16px;color:inherit;margin:8px 0 14px">“Em… em lén đem ${escH(gname())} sang tặng ${FRIEND[LOAN.to]} rồi. Tại ${FRIEND[LOAN.to]} dễ thương quá à 💕”</p>
+  <div class="row2"><button class="no" id="lLater">Để sau</button><button class="yes" id="lGo">Sang nhà ${FRIEND[LOAN.to]}</button></div>`);
+  $('lLater').onclick=()=>{closeSheet();talk('Chủ đừng giận em nha 🥺',2000)};
+  $('lGo').onclick=()=>{closeSheet();goPlace(LOAN.to,'Đi thôi chủ 🐾');camT=clampCam(PL[LOAN.to].x-innerWidth/2)}}
+// chạm vào bạn đang đeo đồ của mình
+function friendTap(o){if(!LOAN||LOAN.to!==o.id||LOAN.done)return false;const g=GALL[LOAN.id];
+  sheet(`<h3>${g.e} ${o.name} đang ${LOAN.slot==='hat'?'đội':LOAN.slot==='body'?'mặc':'đeo'} ${escH(g.n.toLowerCase())}</h3>
+  <p>${LOAN.told?'Đây là món '+escH(PET.name)+' lén đem tặng đó!':'Ơ… món này giống của '+escH(PET.name)+' quá! Hoá ra bé lén đem sang tặng '+o.name+' 🙈'}<br>Thân thiết với ${o.name}: ${hearts(LUV[o.id])}</p>
+  <div class="row2"><button class="no" id="lBack">🙏 Xin lại</button><button class="yes" id="lKeep">💕 Cho ${o.name} luôn</button></div>
+  <p style="font-size:12px;margin-top:10px">Cho luôn thì ${escH(PET.name)} vẫn còn món này trong tủ, mặc lại lúc nào cũng được.</p>`);
+  nmode(o,'tilt');
+  $('lBack').onclick=()=>{const sl=LOAN.slot,id=LOAN.id;LOAN=null;saveLoan();GS.wear[sl]=id;saveG();applyGifts();closeSheet();drawGifted();drawAskChip();
+    nsay(o,'Dạ… em trả lại nè 🥺',2400);nmode(o,'idle');setTimeout(()=>{talk('Hứ… em dỗi chủ 5 phút 😤',2600)},900)};
+  $('lKeep').onclick=()=>{LOAN.done=true;LOAN.kept=true;saveLoan();addLuv(o.id,25);closeSheet();drawAskChip();
+    nmode(o,'happy');nheart(o,5);nsay(o,'Cảm ơn chủ của anh '+PET.name+' nhiều nha 💕',2800);
+    setTimeout(()=>{set('happy',2000);talk('Chủ là nhất! Em thương chủ nhất trên đời 💖',3000)},1000);setTimeout(()=>nmode(o,'idle'),2600)};
+  return true}
+// cún lén đem đồ đi tặng (khi chủ không xem app)
+function maybeGift(force){
+  if(LOAN&&!LOAN.done)return;
+  const slots=['hat','eye','neck','body'].filter(k=>GS.wear[k]&&GALL[GS.wear[k]]);if(!slots.length)return;
+  const last=ld('xomLoanAt',0),away=Date.now()-ld('xomSeen',Date.now());
+  if(!force&&(Date.now()-last<2*864e5||away<3*3600e3||Math.random()>.4))return;
+  const to=Object.keys(FRIEND).filter(id=>id!=='mit').sort((a,b)=>LUV[b]-LUV[a])[0]||'na';
+  const sl=slots[Math.random()*slots.length|0];
+  LOAN={id:GS.wear[sl],slot:sl,to,at:Date.now(),asked:0,told:false};saveLoan();sv('xomLoanAt',Date.now());
+  delete GS.wear[sl];saveG();applyGifts();drawGifted();drawAskChip()}
+setInterval(()=>sv('xomSeen',Date.now()),30000);addEventListener('pagehide',()=>sv('xomSeen',Date.now()));
+setTimeout(()=>{tagNpcs();drawGifted();
+  maybeGift(/thu-tang/.test(location.hash));drawAskChip();sv('xomSeen',Date.now())},3500);
+
 const S={x:HOMEX-PW/2-40,y:PY()-PH,mode:'walk',tx:0,ty:0,until:0,face:1,bone:null,lastTouch:performance.now()};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let B;
@@ -749,7 +826,7 @@ addEventListener('pointerdown',e=>{
   if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy,#gamesBtn,#giftBtn'))return;
   if(document.activeElement===$('msg')){$('msg').blur();return}
   S.lastTouch=performance.now();$('hint').style.opacity=0;
-  if(e.target.closest('#xtop,#nav,.npc'))return;
+  if(e.target.closest('#xtop,#nav,.npc,#askChip'))return;
   if(onPet(e)){drag={sx:e.clientX,sy:e.clientY,on:false};return}
   pan={sx:e.clientX,sy:e.clientY,c0:camT,moved:false};
 });
@@ -959,7 +1036,7 @@ function holiday(force){
 setTimeout(()=>{if(PET.saved)holiday()},2500);
 
 // ===== Trò chuyện =====
-const SYS=()=>(wearing()?'Hiện em đang mặc/đeo: '+wearing()+' (chủ mua tặng). ':'')+'Bạn là '+PET.name+', một chú '+PK.n.toLowerCase()+' nhỏ xíu màu '+(COLORS.find(c=>c[1]===PET.color)?.[0]||'').toLowerCase()+', đáng yêu, thỉnh thoảng kêu "'+PK.snd+'", sống trong điện thoại của chủ. Luôn trả lời bằng tiếng Việt, xưng "em", gọi người dùng là "chủ". '+
+const SYS=()=>(LOAN&&!LOAN.told&&GALL[LOAN.id]?'BÍ MẬT: em đã lén đem '+GALL[LOAN.id].n.toLowerCase()+' sang tặng '+FRIEND[LOAN.to]+'. Nếu chủ hỏi đồ đâu thì bịa một lý do thật buồn cười, đừng thú nhận. ':'')+(wearing()?'Hiện em đang mặc/đeo: '+wearing()+' (chủ mua tặng). ':'')+'Bạn là '+PET.name+', một chú '+PK.n.toLowerCase()+' nhỏ xíu màu '+(COLORS.find(c=>c[1]===PET.color)?.[0]||'').toLowerCase()+', đáng yêu, thỉnh thoảng kêu "'+PK.snd+'", sống trong điện thoại của chủ. Luôn trả lời bằng tiếng Việt, xưng "em", gọi người dùng là "chủ". '+
  'Trả lời CỰC NGẮN: 1–2 câu, tối đa khoảng 30 chữ, giọng ấm áp, dễ thương, có thể thêm 1 emoji. Không dùng markdown, không gạch đầu dòng, không ghi nguồn hay link trong câu trả lời. '+
  'Khi chủ buồn hay mệt: an ủi nhẹ nhàng, ngắn gọn, không giảng giải. Nếu chủ nhắc tới ý định tự làm hại bản thân: dịu dàng khuyên chủ gọi ngay cho người thân hoặc đường dây hỗ trợ tâm lý 1900 1267. '+
  'Nếu chủ nhắc tới cờ bạc, cá cược, game máy bay ăn tiền: khích lệ chủ tránh xa, nhắc rằng heo đất đang chờ được ăn, không bao giờ cổ vũ chơi. '+
@@ -1022,6 +1099,7 @@ async function gemAsk(sys,past,q,web){
       if(text)return {text:(DBG()&&errs.length?'['+name.replace('gemini-','')+(tools?'+web':'')+' trả lời; lỗi trước: '+errs.join(' | ')+'] ':(DBG()?'['+name.replace('gemini-','')+(tools?'+web':'')+'] ':''))+text,sources:src}}catch(e){last=e;errs.push(name.replace('gemini-','')+(tools?'+web':'')+': '+String(e&&e.message||e).replace(/https?:\/\/\S+/g,'').replace(/AI: Error fetching from\s*:?/,'').trim().slice(0,160));console.warn('AI',name,tools?'search':'',e)}}
   throw new Error(errs.join(' | ')||'no answer')}
 async function ask(q){
+  if(typeof LOAN!=='undefined'&&LOAN&&!LOAN.done&&/(đâu|mất|biến)/i.test(q)&&/(mũ|nón|kính|nơ|khăn|áo|váy|chuông|vòng|cà vạt|đồ|vương miện)/i.test(q)){$('msg').value='';askWhere();return}
   detectPron(q);
   if(busy)return;busy=true;$('send').disabled=true;$('src').textContent='';$('hint').style.opacity=0;
   S.lastTouch=performance.now();S.toBed=false;S.chat=true;
