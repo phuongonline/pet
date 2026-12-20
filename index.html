@@ -531,7 +531,7 @@ const hist=[];let busy=false,AI=null,canWeb=false;
 function offline(q){
   if(/buồn|chán|mệt|khóc|cô đơn|stress|áp lực|tủi/i.test(q))return ['Chủ ơi, em ở đây nè. Ôm chủ một cái thật chặt 🤍','Buồn thì cứ buồn chút thôi, rồi mình cùng vui lại nha chủ 🐾','Chủ giỏi lắm rồi, nghỉ ngơi xíu nha. Em thương chủ 💕'][Math.floor(Math.random()*3)];
   if(/vui|yêu|thương|giỏi|ngoan/i.test(q))return 'Hihi em cũng thương chủ nhất! 💕';
-  if(NEEDWEB.test(q))return 'Em chưa lên mạng được. Chủ mở em trong app Claude để em tra giúp nha 🐶';
+  if(NEEDWEB.test(q))return SHOP?'Em chưa tra được lúc này, chủ xem báo giúp em nha 🐶':'Em chưa lên mạng được. Chủ mở em trong app Claude để em tra giúp nha 🐶';
   return ['Gâu gâu! Em nghe chủ nói nè 🐶','Hihi, chủ kể tiếp đi~','Em chưa hiểu lắm, nhưng em thương chủ 💕'][Math.floor(Math.random()*3)];
 }
 const clean=t=>t.replace(/\[[^\]]*\]\([^)]*\)/g,'').replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim();
@@ -540,6 +540,27 @@ function showSrc(src){const box=$('src');box.textContent='';if(!src||!src.length
   const el=document.createElement('a');el.href=a.url;el.target='_blank';el.rel='noopener';
   el.textContent='Nguồn: '+new URL(a.url).hostname.replace(/^www\./,'');box.appendChild(el);
   clearTimeout(showSrc.t);showSrc.t=setTimeout(()=>box.textContent='',15000)}
+// ===== AI cho khách (bản bán trên GitHub): Gemini qua Firebase AI Logic =====
+const FBV='https://www.gstatic.com/firebasejs/13.4.0/',AI_DAY=80;
+const FBCFG={apiKey:'AIzaSyBG7SnjgxJ4kUH-yncRzn4eMxAQYFf-2mA',authDomain:'phuong-online.firebaseapp.com',projectId:'phuong-online',storageBucket:'phuong-online.firebasestorage.app',messagingSenderId:'520019267937',appId:'1:520019267937:web:2bada9c27a6e0afd4e3520'};
+let GEM=null;
+async function gem(){if(GEM)return GEM;
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN='7c3e9a52-1f4b-4d8e-9a61-2b5f0c8d3e17';   // mã gỡ lỗi App Check (tên "pet")
+  const [A,I,C]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-ai.js'),import(FBV+'firebase-app-check.js')]);
+  const app=A.initializeApp(FBCFG,'petai');   // mỗi máy giới hạn AI_DAY tin/ngày
+  try{C.initializeAppCheck(app,{provider:new C.ReCaptchaV3Provider('6Lf8aUwuAAAAAHM9vL8XflStNcrL2TcPCaBr27tD'),isTokenAutoRefreshEnabled:true})}catch(e){}
+  GEM={ai:I.getAI(app,{backend:new I.GoogleAIBackend()}),model:I.getGenerativeModel};return GEM}
+async function gemAsk(sys,past,q,web){
+  const day=new Date().toDateString(),u=ld('petAiUse',{});if(u.d!==day){u.d=day;u.n=0}
+  if(u.n>=AI_DAY)throw {code:'rate_limited'};u.n++;sv('petAiUse',u);
+  const {ai,model}=await gem();let last;
+  for(const name of ['gemini-3.8-flash','gemini-3.5-flash-lite'])for(const tools of web?[[{googleSearch:{}}],null]:[null]){
+    try{const m=model(ai,{model:name,systemInstruction:sys,...(tools?{tools}:{}),generationConfig:{maxOutputTokens:200,temperature:.9}});
+      const chat=m.startChat({history:past.map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]}))});
+      const r=await chat.sendMessage(q),res=r.response,text=res.text();
+      const src=((res.candidates&&res.candidates[0]&&res.candidates[0].groundingMetadata&&res.candidates[0].groundingMetadata.groundingChunks)||[]).map(c=>c.web&&{url:c.web.uri,title:c.web.title}).filter(Boolean);
+      if(text)return {text,sources:src}}catch(e){last=e;console.warn('AI',name,tools?'search':'',e)}}
+  throw last||new Error('no answer')}
 async function ask(q){
   detectPron(q);
   if(busy)return;busy=true;$('send').disabled=true;$('src').textContent='';$('hint').style.opacity=0;
@@ -548,6 +569,13 @@ async function ask(q){
   set('idle',0,'tilt');setView('front');talk('• • •',60000);
   let ans,src=null;
   try{
+    if(!AI&&SHOP){
+      const now=new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
+      const sys=SYS()+'\nChủ tự xưng là "'+PRON+'"; hãy gọi chủ cho hợp (chủ xưng mẹ thì gọi mẹ, xưng chị thì gọi chị; xưng tao/tôi/mình thì gọi chủ). Bây giờ là '+now+' giờ Việt Nam. Nếu không tra được tin hay giá thì nói thật là em không chắc, đừng bịa số.';
+      const r=await gemAsk(sys,hist.slice(-6),q,NEEDWEB.test(q));
+      ans=clean(r.text||'');src=r.sources;if(!ans)throw {offline:1};
+      hist.push({role:'user',content:q},{role:'assistant',content:ans});
+    }else{
     if(!AI)throw {offline:1};
     const web=canWeb&&NEEDWEB.test(q);
     const now=new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
@@ -555,9 +583,10 @@ async function ask(q){
     const r=await AI(msgs,{webSearch:web||undefined,cache:false});
     ans=clean(r.text||'');src=r.sources;if(!ans)throw {offline:1};
     hist.push({role:'user',content:q},{role:'assistant',content:ans});
+    }
   }catch(e){
-    if(e&&e.code==='rate_limited')ans='Em hơi mệt rồi, chút nữa chủ hỏi lại nha 😴';
-    else ans=offline(q);
+    if(e&&e.code==='rate_limited')ans='Hôm nay em nói nhiều quá, mệt rồi. Mai mình nói tiếp nha 😴';
+    else ans=(SHOP&&/debug/.test(location.hash))?'Lỗi AI: '+String((e&&(e.message||e.code))||e).slice(0,140):offline(q);
   }
   S.chat=false;busy=false;$('send').disabled=false;
   const ms=Math.max(3500,Math.min(12000,ans.length*90));
