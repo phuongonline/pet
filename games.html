@@ -251,7 +251,7 @@ function petSrc(view,happy){
   const css=`.f{fill:${v['--fur']}}.a{fill:${v['--acc']}}.w{fill:${v['--bel']}}.p{fill:${v['--pk']}}.fs{stroke:${v['--fur']}}.ps{stroke:${v['--pk']}}.zz,.shd,${hide}{display:none}${happy?'.open{display:none}':'.closed{display:none}'}`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -18 112 106"><style>${css}</style>${buildPet(PET.kind)}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-const mk=src=>{const i=new Image();i.src=src;return i};
+const mk=src=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(i,0,0,320,320);i.bmp=c}catch(e){}};i.src=src;return i};
 const IMG={front:mk(petSrc('front')),happy:mk(petSrc('front',1)),side:mk(petSrc('side')),back:mk(petSrc('back'))};
 $('heroImg').src=petSrc('front',1);$('title').textContent='Sân chơi của '+PET.name;document.title='Sân chơi '+PET.name;
 
@@ -272,13 +272,13 @@ drawMenu();
 
 // --- canvas
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
-function fit(){DPR=Math.min(3,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
+function fit(){DPR=Math.min(2,devicePixelRatio||1);EMO&&EMO.clear&&EMO.clear();const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music(false);else if($('play').classList.contains('on')&&G&&!G.done)music(true)});
 addEventListener('resize',()=>{if($('play').classList.contains('on')){fit();G&&G.resize&&G.resize()}});
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-const emo=(e,x,y,s)=>{cx.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(e,x,y)};
+const EMO=new Map();const emo=(e,x,y,s)=>{s=Math.max(4,Math.round(s));const k=e+'|'+s;let c=EMO.get(k);if(!c){const z=Math.ceil(s*1.4),r=DPR;c=document.createElement('canvas');c.width=c.height=Math.ceil(z*r);const g=c.getContext('2d');g.scale(r,r);g.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(e,z/2,z/2+s*.05);c.z=z;if(EMO.size>400)EMO.clear();EMO.set(k,c)}cx.drawImage(c,x-c.z/2,y-c.z/2,c.z,c.z)};
 const txt=(t,x,y,s,c='#5a3a22',w=800)=>{cx.font=`${w} ${s}px ui-rounded,-apple-system,system-ui,sans-serif`;cx.fillStyle=c;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,x,y)};
-const pet=(im,x,y,s,flip)=>{if(!im.complete)return;cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.drawImage(im,-s/2,-s/2,s,s);cx.restore()};
+const pet=(im,x,y,s,flip)=>{if(!im.complete)return;cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.drawImage(im.bmp||im,-s/2,-s/2,s,s);cx.restore()};
 const ground=(y,c='#f3e2c7')=>{cx.fillStyle=c;cx.fillRect(0,y,W,H-y)};
 const pops=[];const pop=(t,x,y,c)=>pops.push({t,x,y,c,a:1});
 function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=40*dt;p.a-=dt*1.2;if(p.a<=0){pops.splice(i,1);continue}cx.globalAlpha=p.a;txt(p.t,p.x,p.y,20,p.c||'#c0392b');cx.globalAlpha=1}}
