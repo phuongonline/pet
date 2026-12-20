@@ -423,7 +423,22 @@ const ascii=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function setVars(el,c){petVars(c).split(';').forEach(x=>{const [k,v]=x.split(':');el.style.setProperty(k,v)})}
-function applyPet(){PK=KINDS[PET.kind];pose.innerHTML=buildPet(PET.kind);setVars(pet,PET.color);
+
+// ===== Biểu tượng màn hình chính = đúng bé đang nuôi =====
+function petIcon(){try{
+  const css='.f{fill:var(--fur)}.a{fill:var(--acc)}.w{fill:var(--bel)}.p{fill:var(--pk)}.fs{stroke:var(--fur)}.ps{stroke:var(--pk)}.side,.back,.closed,.zz{display:none}';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 112 112" width="360" height="360"><style>${css}</style><g style="${petVars(PET.color)}">${buildPet(PET.kind)}</g></svg>`;
+  const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,180);g.addColorStop(0,'#fff6e8');g.addColorStop(1,'#ffe3c8');x.fillStyle=g;x.fillRect(0,0,180,180);
+    x.fillStyle='rgba(231,160,122,.22)';for(let i=0;i<6;i++)for(let j=0;j<6;j++){x.beginPath();x.arc(15+i*30,15+j*30,2.2,0,7);x.fill()}
+    x.fillStyle='rgba(90,58,34,.12)';x.beginPath();x.ellipse(90,152,46,9,0,0,7);x.fill();
+    x.drawImage(img,8,4,164,164);
+    const url=c.toDataURL('image/png');
+    document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.remove());
+    for(const r of ['apple-touch-icon','icon']){const l=document.createElement('link');l.rel=r;l.href=url;if(r==='icon')l.type='image/png';document.head.appendChild(l)}
+  }catch(e){}};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){}}
+function applyPet(){PK=KINDS[PET.kind];pose.innerHTML=buildPet(PET.kind);setVars(pet,PET.color);petIcon();
   document.title=PET.name;pet.setAttribute('aria-label',PET.name);
   $('hint').innerHTML='';$('hint').append('Chạm, kéo bé · chạm sàn thả '+PK.food,document.createElement('br'),'Nhắn tin để trò chuyện với '+PET.name+' 💬');
   $('msg').placeholder='Nhắn cho '+PET.name+'…';saveQ?.()}
