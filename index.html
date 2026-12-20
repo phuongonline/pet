@@ -32,7 +32,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 @keyframes up{to{transform:translateY(-46px) scale(1.3);opacity:0}}
 #say{position:fixed;padding:6px 11px;border-radius:14px;background:#fff;color:#5a3a22;font-size:14px;line-height:1.35;max-width:min(250px,80vw);width:max-content;white-space:normal;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;transform:translate(-50%,-100%);box-shadow:0 2px 0 rgba(0,0,0,.08);z-index:5}
 #say.think{color:#a08670;letter-spacing:2px}
-#quy{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));background:#fff;color:#a0704a;font-size:13px;font-weight:700;padding:5px 11px;border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6;pointer-events:none}
+#quy{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));background:#fff;color:#a0704a;font-size:13px;font-weight:700;padding:5px 11px;border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.06);z-index:6;border:0;font-family:inherit;touch-action:manipulation}
+.hist{max-height:180px;overflow-y:auto;text-align:left;margin:0 0 12px;touch-action:pan-y}.hist div{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid #f0e0cf;font-size:14px}.hist .in{color:#2e8b57;font-weight:800}.hist .out{color:#c0392b;font-weight:800}.hist small{opacity:.6}
+.big2{font-size:30px;font-weight:900;margin:2px 0 10px}
 #money{position:fixed;inset:0;background:rgba(60,35,20,.35);display:none;align-items:flex-end;justify-content:center;z-index:40;touch-action:manipulation}
 .fld{display:block;width:100%;height:46px;border:2px solid #ecd9c6;border-radius:14px;padding:0 12px;font:600 16px inherit;font-family:inherit;margin:0 0 8px;background:#fff;color:#5a3a22;-webkit-user-select:text;user-select:text}
 .code{font:800 20px ui-monospace,monospace;letter-spacing:2px;background:#fff;border-radius:12px;padding:8px;margin:8px 0;color:#5a3a22;-webkit-user-select:text;user-select:text}
@@ -48,6 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 .amt{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 10px}
 .amt input{width:150px;height:46px;border:2px solid #ecd9c6;border-radius:14px;text-align:center;font-size:22px;font-weight:800;color:#5a3a22;background:#fff;-webkit-user-select:text;user-select:text}
 .chips{display:flex;gap:6px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.chips button.on{border-color:#e7a07a;background:#fff4ea;color:#5a3a22}
 .chips button{height:34px;padding:0 12px;border-radius:17px;border:2px solid #ecd9c6;background:#fff;color:#a0704a;font-weight:700;font-size:14px}
 .row2{display:flex;gap:10px}
 .row2 button,.big{flex:1;height:48px;border:0;border-radius:24px;font-size:16px;font-weight:800}
@@ -137,7 +140,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 </div>
 <div id="say"></div>
 <div id="hint"></div>
-<div id="quy">🐷 Quỹ: 0đ</div>
+<button id="quy" aria-label="Xem quỹ và rút tiền">🐷 Quỹ: 0đ</button>
 <div id="money"><div id="sheet"></div></div>
 <div id="src"></div>
 <button id="chg" aria-label="Đổi thú cưng">🐾 Đổi bé</button>
@@ -390,7 +393,7 @@ addEventListener('pointerup',e=>{
 });
 addEventListener('pointercancel',()=>{if(drag){drag=null;pet.classList.remove('drag');set('idle',800)}});
 addEventListener('pointerdown',e=>{
-  if(e.target.closest('#chat,#src,#money,#chg,#pick'))return;
+  if(e.target.closest('#chat,#src,#money,#chg,#pick,#quy'))return;
   if(document.activeElement===$('msg')){$('msg').blur();return}
   S.lastTouch=performance.now();$('hint').style.opacity=0;
   if(onPet(e)){drag={sx:e.clientX,sy:e.clientY,on:false};return}
@@ -477,13 +480,42 @@ function showQR(){
   <div class="row2"><button class="no" id="mNo">Huỷ</button><button class="yes" id="mOk">${paidBtn()}</button></div>`);
   $('mNo').onclick=()=>{closeSheet();set('idle',1500);talk('Dạ, lần sau nha '+CALL()+' 🐾',1800)};
   $('mOk').onclick=()=>{
-    Q.sum+=cur.amt;Q.n++;saveQ();
+    Q.sum+=cur.amt;Q.n++;Q.log=[{a:cur.amt,t:cur.e+' '+(cur.t||'Cho bé'),at:Date.now()},...(Q.log||[])].slice(0,100);saveQ();
     const h=heoS();if(h){try{const t=today();h.feeds=h.feeds||{};h.feeds[t]=(h.feeds[t]||0)+cur.amt;h.log=h.log||[];h.log.push({d:t,a:cur.amt,ts:Date.now(),src:'cun'});localStorage.setItem('heo',JSON.stringify(h))}catch(e){}}
     closeSheet();set('happy',2200);navigator.vibrate?.([30,40,30]);
     for(let i=0;i<5;i++)setTimeout(()=>heart(S.x+10+Math.random()*(PW-20),S.y+10),i*150);
     talk(cur.e+' Cảm ơn '+CALL()+'! Em cất vào heo đất rồi 🐷',2800)};
 }
 $('money').addEventListener('pointerdown',e=>{if(e.target.id==='money'){closeSheet();set('idle',1200);talk('Hic 🥺',1200)}});
+// ===== Xem quỹ & rút tiền =====
+const ddmm=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const escH=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fund(){const L=Q.log||[];
+  sheet(`<h3>🐷 Quỹ nuôi ${escH(PET.name)}</h3><div class="big2">${vnd(Q.sum)}</div>
+  <div class="hist">${L.length?L.slice(0,30).map(x=>`<div><span>${escH(x.t)}<br><small>${ddmm(x.at)}</small></span><span class="${x.a>0?'in':'out'}">${x.a>0?'+':'−'}${vnd(Math.abs(x.a))}</span></div>`).join(''):'<p style="text-align:center;opacity:.6">Chưa có lần nào</p>'}</div>
+  <div class="row2"><button class="no" id="mNo">Đóng</button><button class="yes" id="wGo">Rút tiền ra</button></div>`);
+  $('mNo').onclick=closeSheet;$('wGo').onclick=withdraw}
+function withdraw(){
+  if(Q.sum<=0){talk('Quỹ đang trống trơn 🥺',1800);return}
+  sheet(`<h3>💸 Rút tiền ra tiêu</h3><p>Quỹ đang có ${vnd(Q.sum)}</p>
+  <div class="amt"><input id="wA" inputmode="numeric" placeholder="Số tiền"></div>
+  <div class="chips">${['Ăn uống','Mua sắm','Việc cần','Khác'].map((r,i)=>`<button data-r="${r}" class="${i?'':'on'}">${r}</button>`).join('')}</div>
+  <input id="wN" class="fld" maxlength="40" placeholder="Ghi chú (không bắt buộc)">
+  <div class="row2"><button class="no" id="mNo">Thôi</button><button class="yes" id="wOk" disabled>Chờ 5 giây…</button></div>`);
+  let why='Ăn uống';const inp=$('wA');
+  inp.oninput=()=>{const v=+inp.value.replace(/\D/g,'');inp.value=v?v.toLocaleString('vi-VN'):''};
+  $('sheet').querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{why=b.dataset.r;$('sheet').querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b))});
+  set('idle',0,'tilt');setView('front');talk('Ơ… chủ định tiêu tiền của em à? 🥺',4000);
+  let n=5;const ok=$('wOk'),tk=setInterval(()=>{n--;if(!$('wOk')){clearInterval(tk);return}if(n>0)ok.textContent='Chờ '+n+' giây…';else{clearInterval(tk);ok.disabled=false;ok.textContent='Rút tiền'}},1000);
+  $('mNo').onclick=()=>{clearInterval(tk);closeSheet();set('happy',1200);talk('Yeee, chủ giữ lại rồi! 💕',2000)};
+  ok.onclick=()=>{const v=+inp.value.replace(/\D/g,'');if(v<1000){inp.focus();return}
+    if(v>Q.sum){inp.value=Q.sum.toLocaleString('vi-VN');talk('Quỹ chỉ có '+vnd(Q.sum)+' thôi nha',2000);return}
+    const note=$('wN').value.trim().slice(0,40);
+    Q.sum-=v;Q.log=[{a:-v,t:why+(note?' · '+note:''),at:Date.now()},...(Q.log||[])].slice(0,100);saveQ();
+    const h=heoS();if(h){try{h.wd=h.wd||[];h.wd.push({d:today(),a:v,r:why,n:note+(note?' ':'')+'(rút từ quỹ '+PET.name+')',ts:Date.now()});localStorage.setItem('heo',JSON.stringify(h))}catch(e){}}
+    clearInterval(tk);closeSheet();set('idle',2000);talk('Hic… tiêu ít thôi nha chủ 🥺',2500)};
+}
+$('quy').onclick=fund;
 
 // ===== Trò chuyện =====
 const SYS=()=>'Bạn là '+PET.name+', một chú '+PK.n.toLowerCase()+' nhỏ xíu màu '+(COLORS.find(c=>c[1]===PET.color)?.[0]||'').toLowerCase()+', đáng yêu, thỉnh thoảng kêu "'+PK.snd+'", sống trong điện thoại của chủ. Luôn trả lời bằng tiếng Việt, xưng "em", gọi người dùng là "chủ". '+
@@ -645,6 +677,13 @@ $('pRes').onclick=async()=>{const c=$('pCode').value.trim().toUpperCase().replac
 $('chg').onclick=openPick;
 applyPet();
 if(!PET.saved||!owns(PET.kind))openPick();
+// mở thẳng mã QR khi bấm "Cho em" từ widget: #xin-<số thứ tự lý do>
+function fromHash(){const m=/^#xin-(\d+)$/.exec(location.hash),g=/^#cho-(\d{1,3})$/.exec(location.hash);
+  if(g){const k=Math.min(500,Math.max(1,+g[1]));cur={e:'💝',t:'',k:'qua cho be',amt:k*1000}}
+  else{if(!m||!ASKS[+m[1]])return;const a=ASKS[+m[1]];cur={e:a[0],t:a[1],k:a[2],amt:a[3]}}
+  Q.last=Date.now();saveQ();S.beg=true;set('idle',0,'tilt');setView('front');showQR();
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+addEventListener('hashchange',fromHash);setTimeout(fromHash,300);
 poll();
 set('idle',800);talk(PK.snd+'! Chào '+CALL()+' 💕',1600);
 requestAnimationFrame(frame);
