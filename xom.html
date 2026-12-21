@@ -1231,8 +1231,25 @@ async function poll(){clearTimeout(pollT);
     if(o&&o.st==='paid'){OWN[k]=PEND[k];delete PEND[k];sv('petOwn',OWN);sv('petPend',PEND);paid(k)}
     else if(!o||o.st==='rejected'){delete PEND[k];sv('petPend',PEND);if($('pick').classList.contains('on'))drawPick()}}catch(e){}}
   if(Object.keys(PEND).length)pollT=setTimeout(poll,8000)}
-function paid(k){if($('pick').classList.contains('on')&&draft)drawPick();
-  sheet(`<h3>🎉 Shop đã xác nhận!</h3><p>Bé ${KINDS[k].n} giờ là của bạn rồi. Mã của bạn: <b>${OWN[k]}</b></p><button class="big yes" id="mNo" style="width:100%">Bắt đầu nuôi 💕</button>`);
+// ===== Link riêng: giữ bé dù trình duyệt xoá dữ liệu =====
+const myLink=()=>{const c=Object.values(OWN);return location.origin+location.pathname.replace(/[^/]*$/,'')+(c.length?'?ma='+c.join('.'):'')};
+function keepLink(){if(!SHOP)return;try{const c=Object.values(OWN);if(!c.length)return;const q='?ma='+c.join('.');if(location.search!==q)history.replaceState(null,'',location.pathname+q+location.hash)}catch(e){}}
+function linkBox(){return `<div style="background:#fff4ea;border:2px dashed #e7a07a;border-radius:14px;padding:10px 12px;margin:10px 0;text-align:left;font-size:13px;line-height:1.45;color:#5a3a22">
+  <b>🔗 Link riêng của bạn</b> (mở link này là bé luôn về, kể cả khi đổi máy hay bị xoá dữ liệu):<div id="myL" style="word-break:break-all;color:#a0522d;font-weight:700;margin:4px 0">${escH(myLink())}</div>
+  <button id="cpL" style="height:34px;border:0;border-radius:17px;background:#e7a07a;color:#fff;font:800 13px inherit;padding:0 14px">📋 Chép link</button>
+  <div style="margin-top:6px">👉 Nên mở link này bằng <b>Safari</b> rồi bấm <b>Chia sẻ → Thêm vào MH chính</b>.</div></div>`}
+function wireLink(){const b=$('cpL');if(!b)return;b.onclick=async()=>{try{await navigator.clipboard.writeText(myLink());b.textContent='✓ Đã chép'}catch(e){const r=document.createRange();r.selectNode($('myL'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Giữ chữ để chép'}}}
+async function autoRestore(){if(!SHOP)return;const q=new URLSearchParams(location.search).get('ma');if(!q)return;
+  const have=new Set(Object.values(OWN));let got=null;
+  for(const c of q.toUpperCase().split(/[.,\s]+/).filter(x=>/^[A-Z0-9]{10}$/.test(x)&&!have.has(x))){
+    try{const o=await getOrder(c);if(o&&o.st==='paid'&&KINDS[o.kind]){OWN[o.kind]=c;got=got||o.kind}}catch(e){}}
+  if(!got){keepLink();return}
+  sv('petOwn',OWN);keepLink();
+  if(!PET.saved||!owns(PET.kind)){PET={kind:got,color:KINDS[got].c,name:KINDS[got].name};try{localStorage.setItem('cunPet',JSON.stringify(PET))}catch(e){}PET.saved=1;
+    $('pick').classList.remove('on');applyPet();setView('front');set('happy',2000);talk(PK.snd+'! Em về rồi nè '+CALL()+' 💕',3000)}
+  if($('pick').classList.contains('on'))drawPick()}
+function paid(k){keepLink();if($('pick').classList.contains('on')&&draft)drawPick();
+  sheet(`<h3>🎉 Shop đã xác nhận!</h3><p>Bé ${KINDS[k].n} giờ là của bạn rồi. Mã của bạn: <b>${OWN[k]}</b></p>${linkBox()}<button class="big yes" id="mNo" style="width:100%">Bắt đầu nuôi 💕</button>`);wireLink();
   $('mNo').onclick=()=>{closeSheet();if($('pick').classList.contains('on')&&draft&&draft.kind===k)$('pGo').click()}}
 function bankSetup(after){const m=acct()&&ld('petBank',null)||{};
   sheet(`<h3>🏦 Tài khoản tiết kiệm của bạn</h3><p>Mỗi lần bé xin tiền, tiền sẽ chuyển vào tài khoản này của chính bạn để để dành.</p>
@@ -1256,7 +1273,7 @@ function drawPick(){
   document.querySelectorAll('#pick .grid button').forEach(b=>{const k=b.dataset.k;b.querySelector('.bd').textContent=!SHOP?'':OWN[k]?'✓ Của bạn':PEND[k]?'⏳ Chờ':(price()/1000)+'k'});
   $('pGo').textContent=owns(draft.kind)?'Bắt đầu nuôi 💕':PEND[draft.kind]?'⏳ Đang chờ shop xác nhận':'Mua bé · '+vnd(price());
   $('pX').hidden=!(PET.saved&&owns(PET.kind));
-  const o=Object.entries(OWN);$('pOwn').textContent=o.length?'Mã của bạn (giữ để khôi phục): '+o.map(([k,c])=>KINDS[k].n+' '+c).join(' · '):''}
+  const o=Object.entries(OWN);$('pOwn').innerHTML=o.length?'Mã của bạn (giữ để khôi phục): '+escH(o.map(([k,c])=>KINDS[k].n+' '+c).join(' · '))+linkBox():'';wireLink()}
 function openPick(){
   draft={...PET};$('pName').value=PET.name;
   $('g1').innerHTML=PETS.map(k=>tile(k,KINDS[k].n)).join('');
@@ -1279,13 +1296,18 @@ $('pX').onclick=()=>$('pick').classList.remove('on');
 $('pBank').onclick=()=>bankSetup();
 $('pRes').onclick=async()=>{const c=$('pCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const m=$('pMsg');
   if(c.length!==10){m.textContent='Mã gồm 10 ký tự nha';return}m.textContent='Đang kiểm tra…';
-  try{const o=await getOrder(c);if(o&&o.st==='paid'&&KINDS[o.kind]){OWN[o.kind]=c;sv('petOwn',OWN);draft.kind=o.kind;draft.color=KINDS[o.kind].c;$('pName').value=KINDS[o.kind].name;drawPick();m.textContent='✓ Đã khôi phục bé '+KINDS[o.kind].n}
+  try{const o=await getOrder(c);if(o&&o.st==='paid'&&KINDS[o.kind]){OWN[o.kind]=c;sv('petOwn',OWN);keepLink();draft.kind=o.kind;draft.color=KINDS[o.kind].c;$('pName').value=KINDS[o.kind].name;drawPick();m.textContent='✓ Đã khôi phục bé '+KINDS[o.kind].n}
     else if(o&&o.st==='pending'){PEND[o.kind]=c;sv('petPend',PEND);poll();drawPick();m.textContent='Đơn này đang chờ shop xác nhận'}
     else m.textContent='Không tìm thấy mã này, hoặc chưa được xác nhận'}catch(e){m.textContent='Lỗi mạng, thử lại nha'}};
 $('chg').onclick=openPick;
 if(SHOP)$('gamesBtn').href='games.html',$('gamesBtn').removeAttribute('target');
 applyPet();
 if(!PET.saved||!owns(PET.kind))openPick();
+autoRestore();keepLink();
+if(SHOP&&/FBAN|FBAV|FB_IAB|Instagram|Zalo|TikTok|musical_ly|Bytedance|Messenger|Line\//i.test(navigator.userAgent))setTimeout(()=>{
+  const d=document.createElement('div');d.style.cssText='position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:40;background:#5a3a22;color:#fff;border-radius:14px;padding:10px 12px;font:700 13px/1.4 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+  d.innerHTML='⚠️ Bạn đang mở trong ứng dụng (Zalo/TikTok/Facebook). Ở đây bé có thể <b>bị mất khi thoát</b>. Bấm <b>⋯</b> rồi chọn <b>Mở bằng trình duyệt / Safari</b> nha.<div style="text-align:right;margin-top:6px"><button style="border:0;border-radius:12px;background:#fff;color:#5a3a22;font:800 12px inherit;padding:5px 12px">Đã hiểu</button></div>';
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)},800);
 // mở thẳng mã QR khi bấm "Cho em" từ widget: #xin-<số thứ tự lý do>
 function fromHash(){const m=/^#xin-(\d+)$/.exec(location.hash),g=/^#cho-(\d{1,3})$/.exec(location.hash);
   if(g){const k=Math.min(500,Math.max(1,+g[1]));cur={e:'💝',t:'',k:'qua cho be',amt:k*1000}}
