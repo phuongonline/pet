@@ -208,7 +208,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-ac
 </style>
 <div id="sky"></div><div id="stars"></div><div id="sun"></div>
 <div id="xworld"><div class="L" id="Lcloud"></div><div class="L dim" id="Lhill"></div><div class="L dim" id="Ltree"></div><div class="L dim" id="Lmain"></div><div class="L" id="lights"></div><div id="wl"><div id="bed" aria-hidden="true"></div></div><div class="L dim" id="Lfront"></div></div>
-<div id="xtop"><button id="xHome" aria-label="Gọi bé về nhà">🏠</button><button id="xMus" aria-label="Bật tắt nhạc">🎵</button><button id="xTod" aria-label="Đổi sáng tối">☀️</button></div>
+<div id="xtop"><button id="xHome" aria-label="Gọi bé về nhà">🏠</button><button id="xLixi" aria-label="Lì xì cho bé">🧧</button><button id="xMus" aria-label="Bật tắt nhạc">🎵</button><button id="xTod" aria-label="Đổi sáng tối">☀️</button></div>
 <div id="nav"></div><div id="xtoast"></div>
 <div id="pet" class="v-front" role="img" aria-label="Thú cưng">
 <svg viewBox="0 0 100 90" aria-hidden="true"><g id="turn"><g class="flip" id="flip"><g id="pose" class="walk"></g></g></g></svg>
@@ -625,6 +625,27 @@ document.getElementById('nav').innerHTML=PLACES.filter(p=>p.n).map(p=>`<button d
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const pl=PL[b.dataset.k];camT=clampCam(pl.x-innerWidth/2);follow=false;lastUser=performance.now();markNav(pl.k)});
 function markNav(k){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 document.getElementById('xHome').onclick=()=>{goPlace('home','Dạ! Em về liền 🏃')};
+
+
+/* ----- lì xì tuỳ hứng ----- */
+function lixi(){
+  sheet(`<h3>🧧 Lì xì cho ${escH(PET.name)}</h3><p>Chủ muốn lì xì bao nhiêu cũng được. Tiền vào quỹ tiết kiệm của ${CALL()} 🐷</p>
+  <div class="amt"><input id="lxA" inputmode="numeric" placeholder="Nhập số tiền"></div>
+  <div class="chips">${[10000,20000,50000,100000,200000,500000].map(v=>`<button data-v="${v}">${v>=1e6?v/1e6+'tr':v/1000+'k'}</button>`).join('')}</div>
+  <input id="lxN" class="fld" maxlength="40" placeholder="Lời chúc (không bắt buộc)">
+  <div class="row2"><button class="no" id="mNo">Thôi</button><button class="yes" id="lxOk">Lì xì 🧧</button></div>`);
+  const inp=$('lxA');
+  inp.oninput=()=>{const v=+inp.value.replace(/\D/g,'').slice(0,9);inp.value=v?v.toLocaleString('vi-VN'):''};
+  document.querySelectorAll('#sheet .chips button').forEach(b=>b.onclick=()=>{inp.value=(+b.dataset.v).toLocaleString('vi-VN');document.querySelectorAll('#sheet .chips button').forEach(x=>x.classList.toggle('on',x===b))});
+  set('idle',0,'tilt');setView('front');talk('Lì xì cho em hả '+CALL()+'? 😍🧧',3000);
+  $('mNo').onclick=()=>{closeSheet();talk('Hông sao, chủ thương em là được rồi 💕',2000)};
+  $('lxOk').onclick=()=>{const v=+inp.value.replace(/\D/g,'');if(v<1000){inp.focus();talk('Chủ nhập số tiền giúp em nha 🥺',1800);return}
+    const note=($('lxN').value||'').trim();
+    cur={e:'🧧',t:'Lì xì'+(note?': '+note:''),k:'li xi',amt:v,after:()=>{
+      fxAround(['🧧','💰','✨','🧧'],14,3000);set('happy',3000);heart(S.x+PW/2,S.y);
+      talk(v>=500000?'Trời ơi lì xì to quá! Em giàu rồi chủ ơi 🤑🧧':v>=100000?'Woa '+vnd(v)+'! Em cất vào heo đất liền 🐷💕':'Em cảm ơn '+CALL()+' nhiều nha, năm mới phát tài 🧧',3600)}};
+    S.beg=true;showQR()}}
+document.getElementById('xLixi').onclick=e=>{e.stopPropagation();lixi()};
 
 /* ----- sáng / tối ----- */
 /* ----- salon thú cưng ----- */
